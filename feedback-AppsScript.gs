@@ -36,11 +36,31 @@ function doPost(e) {
     var p = (e && e.parameter) || {};
     if (p.website) return json({ ok: true });
 
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // ---- Sign-ups (from the "Get Free Access" gate) ----
+    if (p.type === 'signup') {
+      var name2 = String(p.name || '').slice(0, 80).trim();
+      var email = String(p.email || '').slice(0, 120).trim();
+      if (!name2 || !email) return json({ ok: false, error: 'missing name/email' });
+      var sheet2 = ss.getSheetByName('Signups');
+      if (!sheet2) {
+        sheet2 = ss.insertSheet('Signups');
+        sheet2.appendRow(['Timestamp', 'Name', 'Email', 'WhatsApp']);
+      }
+      sheet2.appendRow([
+        new Date(), name2, email,
+        String(p.whatsapp || '').slice(0, 40).trim()
+      ]);
+      return json({ ok: true });
+    }
+
+    // ---- Feedback / testimonials ----
     var name = String(p.name || '').slice(0, 80).trim();
     var message = String(p.message || '').slice(0, 1000).trim();
     if (!name || !message) return json({ ok: false, error: 'missing name/message' });
 
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    var sheet = ss.getSheetByName(SHEET_NAME);
     sheet.appendRow([
       new Date(),
       name,

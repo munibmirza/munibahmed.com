@@ -1242,6 +1242,10 @@ tailwind.config = {
   .fb-rel { display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.08em;
     text-transform:uppercase; padding:3px 10px; border-radius:999px;
     color:#c9a24b; background:rgba(201,162,75,.12); border:1px solid rgba(201,162,75,.35); }
+  /* mobile nav links */
+  .mobile-navlink { display:block; padding:12px 4px; font-size:15px;
+    border-bottom:1px solid rgba(255,255,255,.06); }
+  .mobile-navlink:last-child { border-bottom:0; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
 </head>
@@ -1269,9 +1273,41 @@ tailwind.config = {
       <a href="#/feedback" class="navlink" data-nav="page-feedback">Feedback</a>
       <a href="#/contact"  class="navlink" data-nav="page-contact">Contact</a>
     </nav>
-    <a href="#/app" class="btn-primary text-xs">Launch&nbsp;P-1</a>
+    <div class="flex items-center gap-2">
+      <a href="#/app" class="btn-primary text-xs">Launch&nbsp;P-1</a>
+      <button id="navToggle" class="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg"
+              style="color:var(--ink);" aria-label="Open menu" aria-expanded="false">
+        <svg id="navIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
   </div>
+  <!-- mobile menu -->
+  <nav id="mobileNav" class="sm:hidden hidden border-t"
+       style="border-color:var(--line); background:rgba(10,18,28,.96); backdrop-filter:blur(10px);">
+    <div class="px-6 py-2 flex flex-col">
+      <a href="#/"         class="navlink mobile-navlink" data-nav="page-home">Home</a>
+      <a href="#/projects" class="navlink mobile-navlink" data-nav="page-projects">Projects</a>
+      <a href="#/feedback" class="navlink mobile-navlink" data-nav="page-feedback">Feedback</a>
+      <a href="#/contact"  class="navlink mobile-navlink" data-nav="page-contact">Contact</a>
+    </div>
+  </nav>
 </header>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var menu = document.getElementById('mobileNav');
+  var icon = document.getElementById('navIcon');
+  if (!toggle || !menu) return;
+  var BARS = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>';
+  var CROSS = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>';
+  function closeMenu() { menu.classList.add('hidden'); toggle.setAttribute('aria-expanded', 'false'); icon.innerHTML = BARS; }
+  function openMenu() { menu.classList.remove('hidden'); toggle.setAttribute('aria-expanded', 'true'); icon.innerHTML = CROSS; }
+  toggle.addEventListener('click', function () { menu.classList.contains('hidden') ? openMenu() : closeMenu(); });
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) closeMenu(); });
+})();
+</script>
 
 <main class="max-w-7xl mx-auto px-6 py-10 space-y-6">
 
@@ -2361,14 +2397,6 @@ tailwind.config = {
     </section>
   </div>
 </main>
-
-<!-- Hidden static form so Netlify detects + collects signups -->
-<form name="access" netlify netlify-honeypot="bot-field" hidden>
-  <input type="text" name="name" />
-  <input type="email" name="email" />
-  <input type="text" name="whatsapp" />
-  <input type="text" name="bot-field" />
-</form>
 
 <!-- ACCESS GATE MODAL -->
 <div id="gate" class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
@@ -3864,9 +3892,8 @@ if (typeof revealNow === "function") {
     }, true);
   });
 
-  // submit signup -> Netlify Forms, then unlock
-  const encode = (data) => Object.keys(data)
-    .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(data[k])).join("&");
+  // submit signup -> Google Sheets (Signups tab), then unlock
+  const SIGNUP_API = "https://script.google.com/macros/s/AKfycby6LLEqsbngXrCXigvHfw85TU4mpdU0jQTvMfYWgUuayuQWbSp76bt8dJLD2iia5BYS/exec";
 
   const form = document.getElementById("gateForm");
   if (form) {
@@ -3886,11 +3913,11 @@ if (typeof revealNow === "function") {
         btn.textContent = "Get Free Access"; btn.disabled = false;
         closeGate();
       };
-      // post to Netlify Forms; unlock regardless of network result
-      fetch("/", {
+      // save to Google Sheets; unlock regardless of network result
+      fetch(SIGNUP_API, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encode({ "form-name": "access", name, email, whatsapp })
+        mode: "no-cors",
+        body: new URLSearchParams({ type: "signup", name: name, email: email, whatsapp: whatsapp })
       }).then(unlock).catch(unlock);
     });
   }
