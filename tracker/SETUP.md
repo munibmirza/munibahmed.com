@@ -157,6 +157,13 @@ in the console. If their account is there, it is a password problem — tell the
 use **Forgot?** on the sign-in screen. If it is not there, they never completed sign-up.
 
 **Updating the tracker.** A returning visitor gets the new version straight away:
+the service worker fetches past the browser's own cache, which matters because
+GitHub Pages sends `max-age=600` on every file and does not let you change it. The
+one gap left is a visitor's very first load after a deploy if they have no service
+worker yet — they can see up to a ten-minute-old copy of the page. Hosting that lets
+you set headers would close it; for a study tracker it is not worth moving for.
+
+In detail:
 the service worker asks the network first and only falls back to its cached copy if
 the connection is slow or absent, so an old page can never serve in place of a fixed
 one. Bumping `VERSION` in `tracker/service-worker.js` additionally throws away every

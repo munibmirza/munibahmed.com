@@ -8,7 +8,7 @@
    tracker keeps its layout and charts with no connection afterwards.
    Everything else: network first, cache as a fallback. */
 
-const VERSION = 'ca-tracker-v2';
+const VERSION = 'ca-tracker-v3';
 const SHELL = VERSION + '-shell';
 const LIB   = VERSION + '-lib';
 
@@ -37,8 +37,14 @@ const NEVER_CACHE = /identitytoolkit|securetoken|firestore\.googleapis|google-an
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(SHELL)
-      // addAll fails the whole install if one file is missing, so add them one by one
-      .then(c => Promise.all(SHELL_FILES.map(f => c.add(f).catch(() => null))))
+      // One at a time: addAll would fail the whole install over one missing file.
+      // cache: 'reload' so the shell we store is the freshly deployed one and not
+      // whatever the browser happened to be holding.
+      .then(c => Promise.all(SHELL_FILES.map(f =>
+        fetch(f, { cache: 'reload', credentials: 'same-origin' })
+          .then(res => (res && res.ok) ? c.put(f, res) : null)
+          .catch(() => null)
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -72,7 +78,11 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' || (sameOrigin && url.pathname.endsWith('.html'))) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(hit => {
-        const live = fetch(req).then(res => {
+        // cache: 'reload' goes past the browser's own HTTP cache. GitHub Pages
+        // sends max-age=600 and will not let us change that, so without this a
+        // returning visitor could replay a ten-minute-old page - and this page
+        // is the lock on the door.
+        const live = fetch(req.url, { cache: 'reload', credentials: 'same-origin' }).then(res => {
           if (res && res.ok) caches.open(SHELL).then(c => c.put(req, res.clone()));
           return res;
         });
