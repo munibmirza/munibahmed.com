@@ -13,13 +13,16 @@
    ─────────────────────────────────────────────────────────────── */
 
 window.CA_FIREBASE = {
-  apiKey:            "PASTE_API_KEY",
-  authDomain:        "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId:         "PASTE_PROJECT_ID",
-  storageBucket:     "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId:             "PASTE_APP_ID"
+  apiKey:            "AIzaSyDg2svmP0DN2C9elTO8GBLIu_shQHCy_9M",
+  authDomain:        "ca-tracker-11dd3.firebaseapp.com",
+  projectId:         "ca-tracker-11dd3",
+  storageBucket:     "ca-tracker-11dd3.firebasestorage.app",
+  messagingSenderId: "168790643608",
+  appId:             "1:168790643608:web:5ed6f78c3391c0a0ddd1ed"
 };
+
+/* measurementId is left out on purpose: the tracker does not load Google
+   Analytics, so there is no analytics cookie and no consent banner to add. */
 
 /* Nothing else belongs in this file. The guest-access switch used to live
    here and has moved into index.html, beside the sign-in code that reads
