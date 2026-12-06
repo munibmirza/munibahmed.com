@@ -331,6 +331,20 @@
                  onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
         </div>
 
+        <div id="gateCrnWrap" class="hidden">
+          <label class="text-[11px] font-semibold" style="color:var(--muted)">CRN</label>
+          <input id="gateCrn" class="gate-field mt-1" type="text" maxlength="20" placeholder="Your ICAP registration number"
+                 oninput="gateCheck()"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+        </div>
+
+        <div id="gateMobileWrap" class="hidden">
+          <label class="text-[11px] font-semibold" style="color:var(--muted)">MOBILE NUMBER</label>
+          <input id="gateMobile" class="gate-field mt-1" type="tel" maxlength="20" autocomplete="tel" placeholder="03XX XXXXXXX"
+                 oninput="gateCheck()"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+        </div>
+
         <div>
           <label class="text-[11px] font-semibold" style="color:var(--muted)">EMAIL</label>
           <input id="gateEmail" class="gate-field mt-1" type="email" autocomplete="email" placeholder="you@example.com"
@@ -994,15 +1008,26 @@
       <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <h3 class="font-bold text-sm mb-1">Your profile</h3>
         <p id="profileNote" class="text-[11px] mb-3" style="color:var(--muted)">
-          The name the tracker greets you by.</p>
+          The name the tracker greets you by, and the details you gave when you signed up.</p>
         <div class="flex flex-wrap items-end gap-3">
           <div class="flex-1 min-w-[200px]">
             <label class="text-xs text-slate-500">Name</label>
             <input type="text" id="setProfileName" maxlength="40" onchange="setProfileName(this.value)"
                    class="w-full bg-slate-200 dark:bg-slate-800 p-2.5 rounded-xl font-bold mt-1 text-sm">
           </div>
+          <div class="flex-1 min-w-[150px]">
+            <label class="text-xs text-slate-500">CRN</label>
+            <input type="text" id="setProfileCrn" maxlength="20" onchange="setProfileCrn(this.value)"
+                   class="w-full bg-slate-200 dark:bg-slate-800 p-2.5 rounded-xl font-bold mt-1 text-sm">
+          </div>
+          <div class="flex-1 min-w-[150px]">
+            <label class="text-xs text-slate-500">Mobile</label>
+            <input type="tel" id="setProfileMobile" maxlength="20" onchange="setProfileMobile(this.value)"
+                   class="w-full bg-slate-200 dark:bg-slate-800 p-2.5 rounded-xl font-bold mt-1 text-sm">
+          </div>
           <button class="chip" data-accent="slate" onclick="rerunSetup()">Run setup again</button>
         </div>
+        <p id="profileWarn" class="text-[11px] mt-2 hidden" style="color:var(--bad)"></p>
         <p class="text-[11px] mt-2" style="color:var(--muted)">
           Re-running setup rebuilds your papers and clears logged entries. To just add, rename or remove a paper,
           use <button class="underline font-bold" onclick="switchTab('subjects')">Papers →</button> instead.</p>
@@ -1063,7 +1088,7 @@ const DEFAULTS = {
             teachers:[...DEFAULT_TEACHERS] }
   },
   paperOrder: ['p1','p2'],
-  profile: { name:'', setupDone:false },
+  profile: { name:'', setupDone:false, crn:'', mobile:'' },
   // focus timer: completed blocks, and the length of each mode in minutes
   focus: { log: [], mins:{ focus:25, short:5, long:15 }, dailyTarget:4, sound:true, notify:false },
   // 1 / 3 / 7 / 15-day revision marks, keyed "<paperId>|<topic>"
@@ -3019,8 +3044,8 @@ function initFirebase(){
 
 /* ---------- sign-in screen ---------- */
 let gateMode = 'in';
-const GATE_CONTROLS = ['gateEmail','gatePass','gateConfirm','gateName','gateSubmit',
-  'gateForgot','tabSignin','tabSignup','gateEye','gateRemember'];
+const GATE_CONTROLS = ['gateEmail','gatePass','gateConfirm','gateName','gateCrn',
+  'gateMobile','gateSubmit','gateForgot','tabSignin','tabSignup','gateEye','gateRemember'];
 
 function showGate(){
   document.getElementById('gate').classList.remove('hidden');
@@ -3040,6 +3065,8 @@ function setGateMode(m){
   document.getElementById('tabSignin').classList.toggle('on', !up);
   document.getElementById('tabSignup').classList.toggle('on', up);
   document.getElementById('gateNameWrap').classList.toggle('hidden', !up);
+  document.getElementById('gateCrnWrap').classList.toggle('hidden', !up);
+  document.getElementById('gateMobileWrap').classList.toggle('hidden', !up);
   document.getElementById('gateConfirmWrap').classList.toggle('hidden', !up);
   document.getElementById('gateRules').classList.toggle('hidden', !up);
   document.getElementById('gateStrengthWrap').classList.toggle('hidden', !up);
@@ -3102,6 +3129,25 @@ function passRules(pass, name, email){
   return r;
 }
 
+/* CRN: ICAP registration numbers vary in shape, so this only insists on
+   something plausible rather than guessing a format and locking people out. */
+function crnOk(v){
+  const t = String(v || '').trim();
+  return t.length >= 4 && t.length <= 20 && /[0-9]/.test(t) && /^[A-Za-z0-9-/ ]+$/.test(t);
+}
+
+/* Mobile: accepts 03xxxxxxxxx, +923xxxxxxxxx, and the same with spaces or
+   dashes. Kept loose on purpose - a number that cannot be typed in is worse
+   than one that is slightly oddly formatted. */
+function mobileDigits(v){ return String(v || '').replace(/[^0-9]/g, ''); }
+function mobileOk(v){
+  const d = mobileDigits(v);
+  if (d.length < 10 || d.length > 15) return false;
+  if (/^0?3[0-9]{9}$/.test(d)) return true;          // 03xx xxxxxxx
+  if (/^923[0-9]{9}$/.test(d)) return true;          // +92 3xx xxxxxxx
+  return d.length >= 10;                             // somewhere other than Pakistan
+}
+
 /* A rough score only, to colour the bar - it is not a security guarantee and
    is never what decides whether the password is accepted. */
 function passScore(pass, rules){
@@ -3140,7 +3186,9 @@ function gateCheck(){
     bar.style.background = score >= 4 ? 'var(--ok)' : score >= 3 ? 'var(--warn)' : 'var(--bad)';
   }
 
-  btn.disabled = !(r.len && r.mix && r.guess && r.match);
+  const crn    = document.getElementById('gateCrn').value;
+  const mobile = document.getElementById('gateMobile').value;
+  btn.disabled = !(r.len && r.mix && r.guess && r.match && crnOk(crn) && mobileOk(mobile));
 }
 
 function gateErr(msg){
@@ -3188,6 +3236,10 @@ function applyPersistence(){
   return fb.auth.setPersistence(keep ? P.LOCAL : P.SESSION).catch(() => {});
 }
 
+/* Sign-up collects more than Firebase Auth carries, so the extra answers wait
+   here until onAuthStateChanged hands us the new user. */
+let pendingSignup = null;
+
 function gateBusy(on, label){
   const btn = document.getElementById('gateSubmit');
   btn.disabled = on;
@@ -3201,8 +3253,15 @@ function submitGate(){
   if (!email || !pass) return gateErr('Fill in both fields.');
 
   if (gateMode === 'up'){
-    const name = document.getElementById('gateName').value.trim();
+    const name   = document.getElementById('gateName').value.trim();
+    const crn    = document.getElementById('gateCrn').value.trim();
+    const mobile = document.getElementById('gateMobile').value.trim();
     if (!name) return gateErr('What should the tracker call you?');
+    if (!crnOk(crn))      return gateErr('Enter your CRN - the registration number ICAP gave you.');
+    if (!mobileOk(mobile))return gateErr('Enter a mobile number we could actually reach you on, e.g. 0300 1234567.');
+
+    // Carried across to afterSignIn, which only receives the Firebase user.
+    pendingSignup = { crn: crn.slice(0,20), mobile: mobile.slice(0,20) };
 
     // The checklist already shows these, but never trust the button alone.
     const r = passRules(pass, name, email);
@@ -3313,7 +3372,9 @@ function pushCloud(){
     updatedAt: cloud.stamp,
     writtenBy: CLIENT_ID,
     email: fb.user.email || null,
-    name: (state.profile && state.profile.name) || fb.user.displayName || null
+    name: (state.profile && state.profile.name) || fb.user.displayName || null,
+    crn: (state.profile && state.profile.crn) || null,
+    mobile: (state.profile && state.profile.mobile) || null
   };
   cloudRef().set(payload, { merge:false })
     .then(() => {
@@ -3403,6 +3464,11 @@ async function afterSignIn(user){
   // the name given at sign-up is the one to greet them by
   state.profile = state.profile || { name:'', setupDone:false };
   if (!state.profile.name && user.displayName) state.profile.name = user.displayName;
+  if (pendingSignup){
+    state.profile.crn    = pendingSignup.crn;
+    state.profile.mobile = pendingSignup.mobile;
+    pendingSignup = null;
+  }
 
   store.set(dataKey(), JSON.stringify(state));
   hideGate();
@@ -4222,6 +4288,26 @@ function setProfileName(v){
   state.profile.name = String(v||'').trim().slice(0,40);
   save(); renderBrand();
 }
+function profileWarn(msg){
+  const el = document.getElementById('profileWarn');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('hidden', !msg);
+}
+function setProfileCrn(v){
+  const t = String(v||'').trim().slice(0,20);
+  if (t && !crnOk(t)) return profileWarn('That does not look like a CRN. It was left unchanged.');
+  state.profile = state.profile || {};
+  state.profile.crn = t;
+  profileWarn(''); save();
+}
+function setProfileMobile(v){
+  const t = String(v||'').trim().slice(0,20);
+  if (t && !mobileOk(t)) return profileWarn('That does not look like a mobile number. It was left unchanged.');
+  state.profile = state.profile || {};
+  state.profile.mobile = t;
+  profileWarn(''); save();
+}
 /* Register the offline worker when the app is served; from file:// this is a no-op. */
 function registerWorker(){
   if (!('serviceWorker' in navigator)) return;
@@ -4231,7 +4317,9 @@ function registerWorker(){
 function boot(){
   registerWorker();
   if (needsSetup()){ openSetup(); return; }     // nothing to show until the attempt is set up
-  document.getElementById('setProfileName').value = (state.profile && state.profile.name) || '';
+  document.getElementById('setProfileName').value   = (state.profile && state.profile.name) || '';
+  document.getElementById('setProfileCrn').value    = (state.profile && state.profile.crn) || '';
+  document.getElementById('setProfileMobile').value = (state.profile && state.profile.mobile) || '';
   document.getElementById('logDate').value = ymd(today());
   document.getElementById('examDate').value = state.examDate || '';
   document.getElementById('setStartDate').value = state.startDate;

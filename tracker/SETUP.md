@@ -110,8 +110,15 @@ it, or reach the app by typing a different address — there is no second page t
 reach. If Firebase is unreachable or misconfigured, the screen locks itself rather
 than falling open.
 
-**Sign-up asks for a name, an email and a password typed twice.** Four rules have
-to go green before the button will work, and they are checked again on submit:
+**Sign-up asks for a name, CRN, mobile number, email and a password typed twice.**
+CRN and mobile are kept with that student's own data — you can see both in
+*Firestore → Data*, on their document, and the student can correct a typo in
+Settings. Validation is deliberately loose (CRN: 4–20 characters containing a
+digit; mobile: 10–15 digits, Pakistani formats recognised), because a format
+guess that is too strict locks real people out.
+
+Four password rules have to go green before the button will work, and they are
+checked again on submit:
 
 - at least 8 characters
 - at least one letter and one number
