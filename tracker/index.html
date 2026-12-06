@@ -201,16 +201,39 @@
     .gate-btn:active{transform:translateY(1px)}
     .gate-btn.primary{background:var(--fr);color:#fff}
     .gate-btn.primary:hover{filter:brightness(1.08)}
-    .gate-btn.google{background:#fff;color:#1f2937;border:1px solid #dadce0;
-      display:flex;align-items:center;justify-content:center;gap:.6rem}
-    .gate-btn.google:hover{background:#f8fafc}
+    .gate-btn.primary:disabled{opacity:.5;filter:none;cursor:not-allowed}
     .gate-tab{flex:1;padding:.5rem;font-size:.78rem;font-weight:700;border-radius:.6rem;
       color:var(--muted);transition:background .15s,color .15s}
     .gate-tab.on{background:var(--surface-2);color:var(--text)}
-    .gate-or{display:flex;align-items:center;gap:.75rem;margin:1.1rem 0;
-      font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-    .gate-or:before,.gate-or:after{content:'';flex:1;height:1px;background:var(--border)}
     .gate-err{font-size:.75rem;color:var(--bad);margin-top:.6rem;line-height:1.4}
+
+    /* password field with a show/hide control */
+    .gate-pass{position:relative}
+    .gate-pass .gate-field{padding-right:3.6rem}
+    .gate-eye{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);
+      font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+      color:var(--muted);padding:.3rem .4rem;border-radius:.4rem}
+    .gate-eye:hover{color:var(--text);background:var(--surface-2)}
+
+    /* live rules checklist while choosing a password */
+    .gate-rules{display:grid;gap:.3rem;margin-top:.1rem}
+    .gate-rules li{display:flex;align-items:center;gap:.45rem;font-size:.72rem;
+      color:var(--muted);line-height:1.3;transition:color .15s}
+    .gate-rules li .dot{width:.95rem;height:.95rem;border-radius:999px;flex-shrink:0;
+      border:1.5px solid var(--border);display:inline-flex;align-items:center;
+      justify-content:center;font-size:.6rem;font-weight:700;color:transparent;
+      transition:background .15s,border-color .15s,color .15s}
+    .gate-rules li.met{color:var(--ok)}
+    .gate-rules li.met .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+    .gate-strength{height:.3rem;border-radius:999px;background:var(--surface-2);
+      overflow:hidden;margin-top:.55rem}
+    .gate-strength > i{display:block;height:100%;width:0;border-radius:999px;
+      background:var(--bad);transition:width .25s,background .25s}
+
+    .gate-remember{display:flex;align-items:center;gap:.5rem;font-size:.75rem;
+      color:var(--muted);cursor:pointer;user-select:none;padding:.15rem 0}
+    .gate-remember input{width:.95rem;height:.95rem;accent-color:var(--fr);cursor:pointer}
+    .gate-shared{font-size:.68rem;color:var(--muted);line-height:1.45;margin-top:.1rem}
 
     /* ---- account strip ---- */
     .avatar{width:1.75rem;height:1.75rem;border-radius:999px;object-fit:cover;flex-shrink:0}
@@ -295,13 +318,6 @@
     </div>
 
     <div class="glass rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-      <button class="gate-btn google" onclick="signInGoogle()">
-        <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 6.9-10 6.9-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-        Continue with Google
-      </button>
-
-      <div class="gate-or">or</div>
-
       <div class="flex gap-1 p-1 rounded-xl mb-4" style="background:var(--bg)">
         <button id="tabSignin" class="gate-tab on" onclick="setGateMode('in')">Sign in</button>
         <button id="tabSignup" class="gate-tab" onclick="setGateMode('up')">Create account</button>
@@ -310,20 +326,55 @@
       <div class="space-y-3">
         <div id="gateNameWrap" class="hidden">
           <label class="text-[11px] font-semibold" style="color:var(--muted)">YOUR NAME</label>
-          <input id="gateName" class="gate-field mt-1" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Munib">
+          <input id="gateName" class="gate-field mt-1" type="text" maxlength="40" autocomplete="name" placeholder="e.g. Munib"
+                 oninput="gateCheck()"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
         </div>
+
         <div>
           <label class="text-[11px] font-semibold" style="color:var(--muted)">EMAIL</label>
-          <input id="gateEmail" class="gate-field mt-1" type="email" autocomplete="email" placeholder="you@example.com">
+          <input id="gateEmail" class="gate-field mt-1" type="email" autocomplete="email" placeholder="you@example.com"
+                 oninput="gateCheck()"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+          <p id="gateEmailHint" class="gate-shared hidden">Use an address you can open — a reset link is the only way back in.</p>
         </div>
+
         <div>
           <div class="flex items-baseline justify-between">
             <label class="text-[11px] font-semibold" style="color:var(--muted)">PASSWORD</label>
             <button id="gateForgot" class="text-[11px] underline" style="color:var(--muted)" onclick="resetPassword()">Forgot?</button>
           </div>
-          <input id="gatePass" class="gate-field mt-1" type="password" autocomplete="current-password" placeholder="At least 8 characters"
+          <div class="gate-pass mt-1">
+            <input id="gatePass" class="gate-field" type="password" autocomplete="current-password" placeholder="Your password"
+                   oninput="gateCheck()"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+            <button id="gateEye" type="button" class="gate-eye" onclick="toggleGatePass()" aria-label="Show password">Show</button>
+          </div>
+          <div id="gateStrengthWrap" class="gate-strength hidden"><i id="gateStrength"></i></div>
+        </div>
+
+        <div id="gateConfirmWrap" class="hidden">
+          <label class="text-[11px] font-semibold" style="color:var(--muted)">CONFIRM PASSWORD</label>
+          <input id="gateConfirm" class="gate-field mt-1" type="password" autocomplete="new-password" placeholder="Type it once more"
+                 oninput="gateCheck()"
                  onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
         </div>
+
+        <ul id="gateRules" class="gate-rules hidden">
+          <li id="ruleLen"><span class="dot">&check;</span>At least 8 characters</li>
+          <li id="ruleMix"><span class="dot">&check;</span>A letter and a number</li>
+          <li id="ruleGuess"><span class="dot">&check;</span>Not your name, email or an obvious one</li>
+          <li id="ruleMatch"><span class="dot">&check;</span>Both entries match</li>
+        </ul>
+
+        <label class="gate-remember">
+          <input id="gateRemember" type="checkbox" checked onchange="rememberNote()">
+          <span>Keep me signed in on this device</span>
+        </label>
+        <p id="gateSharedNote" class="gate-shared hidden">
+          You will be signed out when this browser closes. Use this on a shared or library computer.
+        </p>
+
         <button id="gateSubmit" class="gate-btn primary" onclick="submitGate()">Sign in</button>
       </div>
 
@@ -336,8 +387,11 @@
     </button>
 
     <p class="text-[10px] text-center mt-5 leading-relaxed" style="color:var(--muted)">
-      Your study data is stored in your own account and is not shared with other users.
-      You can export or delete all of it at any time from Settings.
+      Your password is never kept by this site. It is sent straight to Firebase
+      Authentication over an encrypted connection and held there only as a salted hash,
+      so nobody — the site owner included — can read it.
+      Your study data sits in your own account, is not shared with other users, and can be
+      exported or deleted at any time from Settings.
     </p>
   </div>
 </div>
@@ -2965,22 +3019,130 @@ function initFirebase(){
 
 /* ---------- sign-in screen ---------- */
 let gateMode = 'in';
+const GATE_CONTROLS = ['gateEmail','gatePass','gateConfirm','gateName','gateSubmit',
+  'gateForgot','tabSignin','tabSignup','gateEye','gateRemember'];
+
 function showGate(){
   document.getElementById('gate').classList.remove('hidden');
   document.getElementById('gateGuest').classList.toggle('hidden', !guestAllowed());
+  // undo any earlier lockGate - a connection that comes back should not leave
+  // the visitor staring at dead buttons
+  GATE_CONTROLS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el){ el.disabled = false; el.style.opacity = ''; }
+  });
   setGateMode(gateMode);
 }
 function hideGate(){ document.getElementById('gate').classList.add('hidden'); }
 function setGateMode(m){
   gateMode = m;
-  document.getElementById('tabSignin').classList.toggle('on', m==='in');
-  document.getElementById('tabSignup').classList.toggle('on', m==='up');
-  document.getElementById('gateNameWrap').classList.toggle('hidden', m!=='up');
-  document.getElementById('gateForgot').classList.toggle('hidden', m!=='in');
-  document.getElementById('gateSubmit').textContent = m==='up' ? 'Create account' : 'Sign in';
-  document.getElementById('gatePass').setAttribute('autocomplete', m==='up' ? 'new-password' : 'current-password');
+  const up = m === 'up';
+  document.getElementById('tabSignin').classList.toggle('on', !up);
+  document.getElementById('tabSignup').classList.toggle('on', up);
+  document.getElementById('gateNameWrap').classList.toggle('hidden', !up);
+  document.getElementById('gateConfirmWrap').classList.toggle('hidden', !up);
+  document.getElementById('gateRules').classList.toggle('hidden', !up);
+  document.getElementById('gateStrengthWrap').classList.toggle('hidden', !up);
+  document.getElementById('gateEmailHint').classList.toggle('hidden', !up);
+  document.getElementById('gateForgot').classList.toggle('hidden', up);
+  document.getElementById('gateSubmit').textContent = up ? 'Create account' : 'Sign in';
+  document.getElementById('gatePass').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+  document.getElementById('gatePass').placeholder = up ? 'At least 8 characters' : 'Your password';
+  if (!up) document.getElementById('gateConfirm').value = '';
   gateErr('');
+  gateCheck();
 }
+
+/* Show/hide applies to both password boxes at once - hiding one and not the
+   other would only be confusing. */
+function toggleGatePass(){
+  const pass = document.getElementById('gatePass');
+  const conf = document.getElementById('gateConfirm');
+  const eye  = document.getElementById('gateEye');
+  const show = pass.type === 'password';
+  pass.type = show ? 'text' : 'password';
+  conf.type = show ? 'text' : 'password';
+  eye.textContent = show ? 'Hide' : 'Show';
+  eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+
+function rememberNote(){
+  const keep = document.getElementById('gateRemember').checked;
+  document.getElementById('gateSharedNote').classList.toggle('hidden', keep);
+}
+
+/* Passwords people actually pick, and that attackers try first. Substrings,
+   so "password123" and "myqwerty" are both caught. */
+const COMMON_PASS = ['password','passw0rd','12345678','123456789','1234567890',
+  'qwerty','asdfgh','zxcvbn','111111','000000','abc123','iloveyou','letmein',
+  'welcome','admin','monkey','dragon','sunshine','princess','football','whatever',
+  'catracker','tracker','student','pakistan','karachi','lahore','islamabad'];
+
+/* Returns which of the four rules the password satisfies. */
+function passRules(pass, name, email){
+  const low   = (pass || '').toLowerCase();
+  const local = String(email || '').split('@')[0].toLowerCase();
+  const r = { len:false, mix:false, guess:false, match:false };
+  if (!pass) return r;
+
+  r.len = pass.length >= MIN_PASS;
+  r.mix = /[a-zA-Z]/.test(pass) && /[0-9]/.test(pass);
+
+  let guessable = COMMON_PASS.some(c => low.includes(c));
+  if (new Set(low).size < 4) guessable = true;                        // aaaaaaaa, ababab12
+  if (/(0123|1234|2345|3456|4567|5678|6789|9876|8765|abcd|qwer)/.test(low)) guessable = true;
+  if (local.length >= 3 && low.includes(local)) guessable = true;     // their own email
+  String(name || '').toLowerCase().split(/\s+/).forEach(w => {
+    if (w.length >= 3 && low.includes(w)) guessable = true;           // their own name
+  });
+  r.guess = !guessable;
+
+  const conf = document.getElementById('gateConfirm');
+  r.match = !!conf && conf.value.length > 0 && conf.value === pass;
+  return r;
+}
+
+/* A rough score only, to colour the bar - it is not a security guarantee and
+   is never what decides whether the password is accepted. */
+function passScore(pass, rules){
+  if (!pass) return 0;
+  let n = 0;
+  if (pass.length >= 8)  n++;
+  if (pass.length >= 12) n++;
+  if (/[a-z]/.test(pass) && /[A-Z]/.test(pass)) n++;
+  if (/[0-9]/.test(pass)) n++;
+  if (/[^A-Za-z0-9]/.test(pass)) n++;
+  if (!rules.guess) n = Math.min(n, 1);
+  return Math.min(n, 4);
+}
+
+/* Runs on every keystroke in sign-up mode: ticks the rules, moves the bar and
+   keeps the button closed until all four are green. */
+function gateCheck(){
+  const btn = document.getElementById('gateSubmit');
+  if (gateMode !== 'up'){ btn.disabled = false; return; }
+
+  const pass  = document.getElementById('gatePass').value;
+  const name  = document.getElementById('gateName').value;
+  const email = document.getElementById('gateEmail').value;
+  const r = passRules(pass, name, email);
+
+  [['ruleLen', r.len], ['ruleMix', r.mix], ['ruleGuess', r.guess], ['ruleMatch', r.match]]
+    .forEach(([id, ok]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('met', !!ok);
+    });
+
+  const score = passScore(pass, r);
+  const bar = document.getElementById('gateStrength');
+  if (bar){
+    bar.style.width = (score * 25) + '%';
+    bar.style.background = score >= 4 ? 'var(--ok)' : score >= 3 ? 'var(--warn)' : 'var(--bad)';
+  }
+
+  btn.disabled = !(r.len && r.mix && r.guess && r.match);
+}
+
 function gateErr(msg){
   const el = document.getElementById('gateErr');
   el.textContent = msg || '';
@@ -3003,8 +3165,6 @@ function authMessage(e){
   if (c.includes('weak-password'))        return 'Pick a password of at least ' + MIN_PASS + ' characters.';
   if (c.includes('too-many-requests'))    return 'Too many attempts. Wait a minute and try again.';
   if (c.includes('network-request-failed'))return 'No connection. Check your internet and try again.';
-  if (c.includes('popup-blocked'))        return 'Your browser blocked the Google popup. Allow popups, or use email instead.';
-  if (c.includes('popup-closed-by-user')) return '';
   if (c.includes('unauthorized-domain'))  return 'This site is not on the Firebase authorised domain list yet.';
   if (c.includes('operation-not-allowed'))return 'That sign-in method is switched off in the Firebase console.';
   return (e && e.message) || 'Something went wrong. Try again.';
@@ -3012,19 +3172,28 @@ function authMessage(e){
 
 /* Shut the sign-in form with a reason, so nobody is left poking at dead buttons. */
 function lockGate(msg){
-  ['gateEmail','gatePass','gateName','gateSubmit','gateForgot','tabSignin','tabSignup']
+  GATE_CONTROLS
     .forEach(id => { const el = document.getElementById(id); if (el){ el.disabled = true; el.style.opacity = '.45'; } });
-  const g = document.querySelector('#gate .gate-btn.google');
-  if (g){ g.disabled = true; g.style.opacity = '.45'; }
   document.getElementById('gateGuest').classList.add('hidden');
   gateErr(msg);
 }
-function signInGoogle(){
-  if (!fb.ready) return gateErr('Accounts are not configured on this site yet.');
-  const prov = new firebase.auth.GoogleAuthProvider();
-  prov.setCustomParameters({ prompt:'select_account' });
-  fb.auth.signInWithPopup(prov).catch(e => gateErr(authMessage(e)));
+
+/* "Keep me signed in" decides whether Firebase keeps the session after the
+   browser closes. Unticked means the token lives in memory for this tab only,
+   which is what you want on a shared or library computer. It has to be set
+   before the sign-in call, not after. */
+function applyPersistence(){
+  const keep = document.getElementById('gateRemember').checked;
+  const P = firebase.auth.Auth.Persistence;
+  return fb.auth.setPersistence(keep ? P.LOCAL : P.SESSION).catch(() => {});
 }
+
+function gateBusy(on, label){
+  const btn = document.getElementById('gateSubmit');
+  btn.disabled = on;
+  btn.textContent = on ? label : (gateMode === 'up' ? 'Create account' : 'Sign in');
+}
+
 function submitGate(){
   if (!fb.ready) return gateErr('Accounts are not configured on this site yet.');
   const email = document.getElementById('gateEmail').value.trim();
@@ -3034,14 +3203,25 @@ function submitGate(){
   if (gateMode === 'up'){
     const name = document.getElementById('gateName').value.trim();
     if (!name) return gateErr('What should the tracker call you?');
-    if (pass.length < MIN_PASS) return gateErr('Use at least ' + MIN_PASS + ' characters - this protects months of your work.');
-    if (/^(password|12345678|qwertyui)/i.test(pass)) return gateErr('Pick something harder to guess than that.');
-    fb.auth.createUserWithEmailAndPassword(email, pass)
+
+    // The checklist already shows these, but never trust the button alone.
+    const r = passRules(pass, name, email);
+    if (!r.len)   return gateErr('Use at least ' + MIN_PASS + ' characters - this protects months of your work.');
+    if (!r.mix)   return gateErr('Mix in at least one letter and one number.');
+    if (!r.guess) return gateErr('That one is too easy to guess. Avoid your own name, your email and common words.');
+    if (!r.match) return gateErr('The two passwords do not match.');
+
+    gateBusy(true, 'Creating your account...');
+    applyPersistence()
+      .then(() => fb.auth.createUserWithEmailAndPassword(email, pass))
       .then(cred => cred.user.updateProfile({ displayName: name })
         .then(() => { try { cred.user.sendEmailVerification(); } catch(e){} }))
-      .catch(e => gateErr(authMessage(e)));
+      .catch(e => { gateBusy(false); gateErr(authMessage(e)); });
   } else {
-    fb.auth.signInWithEmailAndPassword(email, pass).catch(e => gateErr(authMessage(e)));
+    gateBusy(true, 'Signing in...');
+    applyPersistence()
+      .then(() => fb.auth.signInWithEmailAndPassword(email, pass))
+      .catch(e => { gateBusy(false); gateErr(authMessage(e)); });
   }
 }
 function resetPassword(){
@@ -3220,7 +3400,7 @@ async function afterSignIn(user){
     state = loadState();
   }
 
-  // a Google account already knows the name — don't ask for it again
+  // the name given at sign-up is the one to greet them by
   state.profile = state.profile || { name:'', setupDone:false };
   if (!state.profile.name && user.displayName) state.profile.name = user.displayName;
 

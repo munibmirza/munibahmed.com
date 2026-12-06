@@ -29,15 +29,16 @@ minutes, and you only do it once.
 4. Click **Register app**.
 5. You will now see a `firebaseConfig = { ... }` block. **Leave this page open**, you need these values in step 5.
 
-## 3. Switch on the two sign-in methods
+## 3. Switch on the sign-in method
 
 1. Left sidebar → **Build → Authentication** → **Get started**.
 2. **Sign-in method** tab → **Email/Password** → enable the top toggle → **Save**.
    (Leave "Email link / passwordless" off.)
-3. **Add new provider** → **Google** → enable it.
-   - *Project public-facing name*: `CA Tracker`
-   - *Project support email*: pick your own address from the dropdown.
-   - **Save**.
+
+That is the only one to enable. There is deliberately no "Continue with Google"
+button — everyone signs up with an email address and a password of their own, so
+nobody needs a Google account to use the tracker and nothing is shared with Google
+beyond the hashed password Firebase stores.
 
 ## 4. Create the database and lock it down
 
@@ -79,7 +80,7 @@ they only name the project. The security comes from the rules you published in s
 
 ## 6. Authorise your domain
 
-Google sign-in refuses to run on a domain Firebase has not been told about.
+Firebase only sends password-reset and verification links to domains it knows.
 
 1. **Authentication → Settings → Authorized domains**.
 2. `localhost` is already there. Click **Add domain** and add:
@@ -109,10 +110,25 @@ it, or reach the app by typing a different address — there is no second page t
 reach. If Firebase is unreachable or misconfigured, the screen locks itself rather
 than falling open.
 
-**Passwords must be at least 8 characters**, and the obvious ones (`password…`,
-`12345678`, `qwertyui`) are refused outright. Firebase stores only a salted hash —
-neither you nor I can read anyone's password, which also means you can never
-recover one for them; they use **Forgot?** on the sign-in screen.
+**Sign-up asks for a name, an email and a password typed twice.** Four rules have
+to go green before the button will work, and they are checked again on submit:
+
+- at least 8 characters
+- at least one letter and one number
+- not their own name, not their email address, and not a common password
+- both entries match
+
+A strength bar moves as they type. It is a hint only — the four rules are what
+actually decide. There is also a **show/hide** control, because forcing people to
+type a long password blind is how they end up picking a short one.
+
+**Firebase stores only a salted hash** — neither you nor I can read anyone's
+password, which also means you can never recover one for them; they use **Forgot?**
+on the sign-in screen.
+
+**"Keep me signed in on this device"** is ticked by default. Unticked, the session
+is dropped when the browser closes — the right choice on a shared or library
+computer, and the screen says so when they untick it.
 
 **New accounts get a verification email**, and a banner inside the app asks them to
 confirm, with a **Resend** link. The tracker still works unconfirmed — locking a
