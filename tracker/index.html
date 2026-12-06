@@ -3180,6 +3180,10 @@ async function afterSignIn(user){
   fb.user = user;
   STORE_SCOPE = user.uid;
 
+  // Do not leave the typed password sitting in the DOM once it has been used.
+  const pf = document.getElementById('gatePass');
+  if (pf) pf.value = '';
+
   const guestRaw = store.get('ca_tracker:guest');
   const guest = guestRaw ? safeParse(guestRaw) : null;
   let local = null;
