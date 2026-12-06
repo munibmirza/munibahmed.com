@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// CA Tracker — Firestore security rules.
+//
+// Paste these into: Firebase console → Firestore Database → Rules → Publish.
+//
+// What they do: each signed-in person can read and write exactly one
+// document — the one named after their own user id — and nothing else.
+// Nobody can list the collection, read anyone else's study data, or
+// write to another person's document, no matter what they send.
+//
+// Until you publish these, the default rules apply. Firebase's default
+// is either "deny everything" (the app will not save) or, if you chose
+// test mode, "anyone may read and write everything" (every user could
+// read every other user's data). Do not leave it in test mode.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /trackers/{userId} {
+
+      // Only the owner, and only while signed in.
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Writes must stay the owner's own, and stay a sane size.
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.data.keys().hasAll(['state', 'updatedAt'])
+                            && request.resource.data.state is map
+                            && request.resource.size() < 900000;
+
+      // Deleting your own data is always allowed.
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
