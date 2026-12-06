@@ -130,7 +130,7 @@ account yet, it warns before letting them go.
 
 ### The one switch you may want
 
-`tracker/firebase-config.js` ends with:
+Near the top of `tracker/index.html`, just above where the config file is loaded:
 
 ```js
 window.CA_ALLOW_GUEST = false;

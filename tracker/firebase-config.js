@@ -21,10 +21,7 @@ window.CA_FIREBASE = {
   appId:             "PASTE_APP_ID"
 };
 
-/* Sign-in is REQUIRED. Nobody reaches the tracker without an account,
-   and each account's data is readable only by that account.
-
-   Setting this to true would add a "try it without an account" button,
-   where data stays in the visitor's own browser and is never uploaded.
-   Leave it false unless you deliberately want that open preview. */
-window.CA_ALLOW_GUEST = false;
+/* Nothing else belongs in this file. The guest-access switch used to live
+   here and has moved into index.html, beside the sign-in code that reads
+   it: this file is cached separately by the browser, so a stale copy of it
+   could once have re-opened the tracker for ten minutes after a deploy. */

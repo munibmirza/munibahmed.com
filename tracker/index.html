@@ -9,7 +9,20 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script>
+    /* Sign-in is REQUIRED. Nobody reaches the tracker without an account, and
+       each account's data is readable only by that account.
+
+       Setting this to true adds a "try it without an account" button: that
+       visitor's work stays in their own browser, is never uploaded, and is
+       carried up with them if they sign up later. It also means the tracker is
+       no longer behind a password, so leave it false unless you want that.
+
+       It lives here, not in firebase-config.js, because the browser caches the
+       two files separately - a stale config could otherwise re-open the door. */
+    window.CA_ALLOW_GUEST = false;
+  </script>
+  <script src="firebase-config.js?v=2"></script>
   <!-- PWA: only has any effect when the folder is served over http(s), ignored from file:// -->
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
