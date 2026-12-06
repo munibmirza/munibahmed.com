@@ -1,10 +1,15 @@
 # CA Tracker — turning on accounts
 
-The tracker is already built and deployed. Right now it runs in **offline mode**:
-anyone can use it, but their data stays in their own browser and there is no sign-in.
+The tracker is already built and deployed, and it is **closed until you finish this page**.
 
-To switch on accounts and cloud saving you need a Firebase project of your own.
-It is free, takes about ten minutes, and you only do it once.
+Sign-in is required: there is no way into the tracker without an account. Until you
+paste your Firebase details in at step 5, every visitor — you included — sees the
+sign-in screen with its fields greyed out and the message *"Sign-in is being set up
+for this site. Please check back shortly."* Nothing is loaded behind that screen, so
+nobody's study data is exposed in the meantime.
+
+To open it up you need a Firebase project of your own. It is free, takes about ten
+minutes, and you only do it once.
 
 ---
 
@@ -90,6 +95,52 @@ Open **https://munibahmed.com/tracker/** in a private window.
 - Sign out, sign back in — your entry should still be there.
 - In the Firebase console, **Firestore Database → Data** should now show a
   `trackers` collection with one document.
+
+---
+
+## How the password protection works
+
+You do not have to configure any of this — it is already in the page. This is just
+so you know what your users will meet, and what to tell them when they ask.
+
+**There is no way in without an account.** The tracker is not rendered at all until
+Firebase reports a signed-in user. Nobody can scroll past the sign-in screen, close
+it, or reach the app by typing a different address — there is no second page to
+reach. If Firebase is unreachable or misconfigured, the screen locks itself rather
+than falling open.
+
+**Passwords must be at least 8 characters**, and the obvious ones (`password…`,
+`12345678`, `qwertyui`) are refused outright. Firebase stores only a salted hash —
+neither you nor I can read anyone's password, which also means you can never
+recover one for them; they use **Forgot?** on the sign-in screen.
+
+**New accounts get a verification email**, and a banner inside the app asks them to
+confirm, with a **Resend** link. The tracker still works unconfirmed — locking a
+student out of their own notes over an unread email would be cruel — but a
+confirmed address is what makes password reset possible later.
+
+**Each account's data is sealed off by the Firestore rules** from step 4. A signed-in
+person can read and write one document, the one named after their own user id. Two
+students sharing a laptop cannot see each other's work, and neither can you.
+
+**Signing out wipes the local copy.** Everything is cleared out of that browser, so
+the next person on a shared or library machine starts at the sign-in screen with
+nothing of the previous student's left behind. If a change has not reached the
+account yet, it warns before letting them go.
+
+### The one switch you may want
+
+`tracker/firebase-config.js` ends with:
+
+```js
+window.CA_ALLOW_GUEST = false;
+```
+
+Leave it as it is. Setting it to `true` adds a *"try it without an account"* button:
+that visitor's data stays in their own browser and is never uploaded, and if they
+later create an account it is carried up with them. It is useful only if you ever
+want strangers to try the tracker before committing to a sign-up — and it does mean
+the tracker is no longer behind a password.
 
 ---
 

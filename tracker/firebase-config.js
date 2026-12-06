@@ -21,6 +21,10 @@ window.CA_FIREBASE = {
   appId:             "PASTE_APP_ID"
 };
 
-/* Optional: set to false to hide the "try without an account" button
-   and require everyone to sign in before using the tracker. */
-window.CA_ALLOW_GUEST = true;
+/* Sign-in is REQUIRED. Nobody reaches the tracker without an account,
+   and each account's data is readable only by that account.
+
+   Setting this to true would add a "try it without an account" button,
+   where data stays in the visitor's own browser and is never uploaded.
+   Leave it false unless you deliberately want that open preview. */
+window.CA_ALLOW_GUEST = false;

@@ -308,7 +308,7 @@
             <label class="text-[11px] font-semibold" style="color:var(--muted)">PASSWORD</label>
             <button id="gateForgot" class="text-[11px] underline" style="color:var(--muted)" onclick="resetPassword()">Forgot?</button>
           </div>
-          <input id="gatePass" class="gate-field mt-1" type="password" autocomplete="current-password" placeholder="At least 6 characters"
+          <input id="gatePass" class="gate-field mt-1" type="password" autocomplete="current-password" placeholder="At least 8 characters"
                  onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
         </div>
         <button id="gateSubmit" class="gate-btn primary" onclick="submitGate()">Sign in</button>
@@ -2732,9 +2732,33 @@ function maybeAutoBackup(){
   const st = backupStatus();
   if (state.backup.auto && st.due) exportJSON(true);
 }
+let verifyHidden = false;
+function resendVerify(){
+  if (!fb.user) return;
+  fb.user.sendEmailVerification()
+    .then(() => toast('Verification email sent. Check your spam folder too.'))
+    .catch(e => toast(authMessage(e) || 'Could not send it just now.'));
+}
+function dismissVerify(){ verifyHidden = true; renderBackupBanner(); }
+
 function renderBackupBanner(){
   const el = document.getElementById('dashBackup');
   if (!el) return;
+
+  // an unverified email means a lost password cannot be recovered
+  const byPassword = fb.user && (fb.user.providerData || []).some(p => p && p.providerId === 'password');
+  if (fb.user && byPassword && !fb.user.emailVerified && !verifyHidden){
+    el.innerHTML = `<div class="p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 no-print"
+        style="background:rgba(245,158,11,.12);border:1px solid var(--warn)">
+        <div><div class="font-bold" style="color:var(--warn)">Confirm your email</div>
+        <div class="text-xs" style="color:var(--muted)">Until you do, a forgotten password cannot be reset and this account is lost for good.</div></div>
+        <div class="flex gap-2">
+          <button class="chip" data-accent="warn" onclick="resendVerify()">Send the link again</button>
+          <button class="chip" data-accent="slate" onclick="dismissVerify()">Later</button>
+        </div>
+      </div>`;
+    return;
+  }
 
   // not signed in: that is the thing worth warning about, not the backup file
   if (fb.ready && !fb.user){
@@ -2902,6 +2926,7 @@ function wipeAll(){
    never loses an entry — the next successful save carries it up.
 ========================================================= */
 const NL = String.fromCharCode(10);
+const MIN_PASS = 8;
 let fb = { app:null, auth:null, db:null, ready:false, user:null };
 let cloud = { timer:null, pushing:false, lastPush:0, unsub:null, stamp:0, dirty:false };
 const CLIENT_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -2927,7 +2952,11 @@ function initFirebase(){
 
 /* ---------- sign-in screen ---------- */
 let gateMode = 'in';
-function showGate(){ document.getElementById('gate').classList.remove('hidden'); setGateMode(gateMode); }
+function showGate(){
+  document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('gateGuest').classList.toggle('hidden', !guestAllowed());
+  setGateMode(gateMode);
+}
 function hideGate(){ document.getElementById('gate').classList.add('hidden'); }
 function setGateMode(m){
   gateMode = m;
@@ -2958,7 +2987,7 @@ function authMessage(e){
     return 'That email and password do not match an account.';
   if (c.includes('email-already-in-use')) return 'There is already an account with that email — try signing in.';
   if (c.includes('invalid-email'))        return 'That does not look like an email address.';
-  if (c.includes('weak-password'))        return 'Pick a password of at least 6 characters.';
+  if (c.includes('weak-password'))        return 'Pick a password of at least ' + MIN_PASS + ' characters.';
   if (c.includes('too-many-requests'))    return 'Too many attempts. Wait a minute and try again.';
   if (c.includes('network-request-failed'))return 'No connection. Check your internet and try again.';
   if (c.includes('popup-blocked'))        return 'Your browser blocked the Google popup. Allow popups, or use email instead.';
@@ -2968,6 +2997,15 @@ function authMessage(e){
   return (e && e.message) || 'Something went wrong. Try again.';
 }
 
+/* Shut the sign-in form with a reason, so nobody is left poking at dead buttons. */
+function lockGate(msg){
+  ['gateEmail','gatePass','gateName','gateSubmit','gateForgot','tabSignin','tabSignup']
+    .forEach(id => { const el = document.getElementById(id); if (el){ el.disabled = true; el.style.opacity = '.45'; } });
+  const g = document.querySelector('#gate .gate-btn.google');
+  if (g){ g.disabled = true; g.style.opacity = '.45'; }
+  document.getElementById('gateGuest').classList.add('hidden');
+  gateErr(msg);
+}
 function signInGoogle(){
   if (!fb.ready) return gateErr('Accounts are not configured on this site yet.');
   const prov = new firebase.auth.GoogleAuthProvider();
@@ -2983,8 +3021,11 @@ function submitGate(){
   if (gateMode === 'up'){
     const name = document.getElementById('gateName').value.trim();
     if (!name) return gateErr('What should the tracker call you?');
+    if (pass.length < MIN_PASS) return gateErr('Use at least ' + MIN_PASS + ' characters - this protects months of your work.');
+    if (/^(password|12345678|qwertyui)/i.test(pass)) return gateErr('Pick something harder to guess than that.');
     fb.auth.createUserWithEmailAndPassword(email, pass)
-      .then(cred => cred.user.updateProfile({ displayName: name }))
+      .then(cred => cred.user.updateProfile({ displayName: name })
+        .then(() => { try { cred.user.sendEmailVerification(); } catch(e){} }))
       .catch(e => gateErr(authMessage(e)));
   } else {
     fb.auth.signInWithEmailAndPassword(email, pass).catch(e => gateErr(authMessage(e)));
@@ -2997,7 +3038,9 @@ function resetPassword(){
     .then(() => gateNote('Reset link sent. Check your inbox, and your spam folder.'))
     .catch(e => gateErr(authMessage(e)));
 }
+function guestAllowed(){ return window.CA_ALLOW_GUEST === true; }
 function useGuest(){
+  if (!guestAllowed()) return;            // sign-in required on this site
   STORE_SCOPE = 'guest';
   state = loadState();
   hideGate();
@@ -3175,11 +3218,16 @@ async function afterSignIn(user){
 /* ---------- start-up ---------- */
 function startApp(){
   if (!initFirebase()){
-    // no project configured yet: run exactly like the offline file
-    STORE_SCOPE = 'guest';
-    state = loadState();
-    document.getElementById('acctStrip').classList.add('hidden');
-    boot();
+    // no project connected yet — never leave the app standing open
+    if (guestAllowed()){
+      STORE_SCOPE = 'guest';
+      state = loadState();
+      document.getElementById('acctStrip').classList.add('hidden');
+      boot();
+    } else {
+      showGate();
+      lockGate('Sign-in is being set up for this site. Please check back shortly.');
+    }
     return;
   }
   showGate();
