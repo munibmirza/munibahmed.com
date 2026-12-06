@@ -156,9 +156,12 @@ it simply stops until the next day.
 in the console. If their account is there, it is a password problem — tell them to
 use **Forgot?** on the sign-in screen. If it is not there, they never completed sign-up.
 
-**Updating the tracker.** The service worker caches the page, so a returning visitor
-sees the previous version once and gets the new one on their next visit. To force
-everyone onto a new version immediately, bump `VERSION` in `tracker/service-worker.js`.
+**Updating the tracker.** A returning visitor gets the new version straight away:
+the service worker asks the network first and only falls back to its cached copy if
+the connection is slow or absent, so an old page can never serve in place of a fixed
+one. Bumping `VERSION` in `tracker/service-worker.js` additionally throws away every
+cached library, which is worth doing if you ever change which CDN files the page
+loads.
 
 **Your own data.** The Desktop copy at `InterAudit-P1\ca-final-tracker.html` is
 unchanged and still works offline. To move its data into your online account:

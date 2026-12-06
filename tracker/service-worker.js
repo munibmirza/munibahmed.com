@@ -1,12 +1,14 @@
 /* CA Tracker — offline service worker.
    Only runs when the app is served over http(s); it is ignored from file://.
 
-   App shell: cache-first, refreshed in the background.
+   The page itself: network first, so a signed-in app and its sign-in gate are
+   never served stale; the cached copy is the fallback when there is no
+   connection, or when the network stalls for more than a few seconds.
    CDN libraries (Tailwind, Chart.js, Lucide, fonts): cached on first use, so the
    tracker keeps its layout and charts with no connection afterwards.
    Everything else: network first, cache as a fallback. */
 
-const VERSION = 'ca-tracker-v1';
+const VERSION = 'ca-tracker-v2';
 const SHELL = VERSION + '-shell';
 const LIB   = VERSION + '-lib';
 
@@ -63,15 +65,20 @@ self.addEventListener('fetch', e => {
 
   const sameOrigin = url.origin === self.location.origin;
 
-  // The page itself: serve the cached copy at once, refresh it quietly.
+  // The page itself: network first. This page carries the sign-in gate, so an old
+  // copy must never win - a stale shell could be one from before a security fix.
+  // If the network is slow or absent, the cached copy takes over so the tracker
+  // still opens on a train or a dead connection.
   if (req.mode === 'navigate' || (sameOrigin && url.pathname.endsWith('.html'))) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(hit => {
         const live = fetch(req).then(res => {
           if (res && res.ok) caches.open(SHELL).then(c => c.put(req, res.clone()));
           return res;
-        }).catch(() => hit);
-        return hit || live;
+        });
+        if (!hit) return live;                         // nothing cached: wait for the network
+        const slow = new Promise(r => setTimeout(() => r(hit), 4000));
+        return Promise.race([live.catch(() => hit), slow]);
       })
     );
     return;
