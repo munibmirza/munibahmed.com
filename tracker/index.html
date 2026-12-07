@@ -26,8 +26,11 @@
   <!-- PWA: only has any effect when the folder is served over http(s), ignored from file:// -->
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#16a8ad">
   <meta name="mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { darkMode: 'class' }
@@ -36,46 +39,53 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     /* ================= design tokens ================= */
+    /* Taken from munibahmed.com so the tracker reads as part of the same site:
+       deep teal-navy field, teal accent, white ink, blue-grey secondary text. */
     :root{
-      --fr:#2563eb;          /* CFAP-01 Financial Reporting */
-      --au:#7c3aed;          /* CFAP-06 Audit & Assurance   */
-      --ok:#059669;
-      --warn:#d97706;
-      --bad:#dc2626;
-      --muted:#64748b;
-      --bg:#f1f5f9;
+      --fr:#0e8e93;          /* brand accent, the site's teal held back for light */
+      --au:#9a7b43;
+      --ok:#0f766e;
+      --warn:#b45309;
+      --bad:#be123c;
+      --muted:#5d7079;
+      --bg:#eef2f3;
       --surface:#ffffff;
-      --surface-2:#f8fafc;
-      --border:#e2e8f0;
-      --border-strong:#cbd5e1;
-      --text:#0f172a;
-      --shadow:0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
-      --fr-soft:rgba(37,99,235,.10);
+      --surface-2:#f6f9f9;
+      --border:rgba(11,26,34,.12);
+      --border-strong:rgba(11,26,34,.22);
+      --text:#0b1a22;
+      --shadow:0 1px 2px rgba(11,26,34,.06), 0 1px 3px rgba(11,26,34,.04);
+      --fr-soft:rgba(14,142,147,.10);
     }
     .dark{
-      --fr:#3b82f6;
-      --au:#8b5cf6;
-      --ok:#10b981;
-      --warn:#f59e0b;
-      --bad:#ef4444;
-      --muted:#94a3b8;
-      --bg:#080c16;
-      --surface:#0f172a;
-      --surface-2:#131f36;
-      --border:#1e293b;
-      --border-strong:#334155;
-      --text:#e2e8f0;
+      --fr:#16a8ad;          /* the site's accent, exactly */
+      --fr-bright:#3fd0d4;   /* the site's accent2, for hovers */
+      --au:#c2a868;
+      --ok:#2dd4a7;
+      --warn:#f0b429;
+      --bad:#f2607a;
+      --muted:#9fb1bb;       /* the site's muted */
+      --bg:#0b1a22;          /* the site's background */
+      --surface:#102730;
+      --surface-2:#15313b;
+      --border:rgba(255,255,255,.10);   /* the site's hairline */
+      --border-strong:rgba(255,255,255,.20);
+      --text:#ffffff;        /* the site's ink */
       --shadow:none;
-      --fr-soft:rgba(59,130,246,.14);
+      --fr-soft:rgba(22,168,173,.16);
     }
 
     body{
       background:var(--bg);color:var(--text);
-      font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      font-family:"Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
       font-feature-settings:"cv05","ss01";
       -webkit-font-smoothing:antialiased;
     }
-    h1,h2,h3,h4{letter-spacing:-.015em}
+    /* Headings in Space Grotesk at 600 with tight tracking - the site's voice. */
+    h1,h2,h3,h4,.brandmark,.section-label,.kpi-val,.focus-time{
+      font-family:"Space Grotesk","Inter",sans-serif;
+    }
+    h1,h2,h3,h4{letter-spacing:-.025em;font-weight:600}
     /* every figure in the app lines up on the same digit axis */
     .tnum,.kpi-val,.dtable td,.dtable th{font-variant-numeric:tabular-nums}
 
@@ -235,6 +245,19 @@
     .gate-remember input{width:.95rem;height:.95rem;accent-color:var(--fr);cursor:pointer}
     .gate-shared{font-size:.68rem;color:var(--muted);line-height:1.45;margin-top:.1rem}
 
+    /* ---- logo ----
+       munibahmed.com has no icon, only a wordmark set in Space Grotesk. The
+       tracker follows it: "CA" sits in the accent colour, "Tracker" in ink,
+       with the site's hairline underneath. */
+    .brandmark{font-family:"Space Grotesk","Inter",sans-serif;font-weight:600;
+      letter-spacing:-.03em;line-height:1;white-space:nowrap}
+    .brandmark .ca{color:var(--fr)}
+    .brandmark .tk{color:var(--text)}
+    .brandrule{height:1px;background:var(--border);margin-top:.55rem}
+    .brandmark-lg{font-size:2rem}
+    .brandmark-md{font-size:1.35rem}
+    .brandmark-sm{font-size:1.05rem}
+
     /* ---- credit ---- */
     .built-by{margin-top:1rem;font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;
       color:var(--muted);opacity:.75;text-align:center}
@@ -318,10 +341,9 @@
 <div id="gate" class="hidden">
   <div>
     <div class="text-center mb-7">
-      <span class="w-14 h-14 rounded-2xl inline-flex items-center justify-center text-white text-lg font-bold mb-4"
-            style="background:var(--fr)">CA</span>
-      <h1 class="text-2xl font-bold">CA Tracker</h1>
-      <p class="text-sm mt-1.5" style="color:var(--muted)">
+      <div class="brandmark brandmark-lg"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+      <div class="brandrule mx-auto" style="max-width:220px"></div>
+      <p class="text-sm mt-4" style="color:var(--muted)">
         Track 1 to 4 papers in one attempt. Hours, wasted days, targets and revision.</p>
     </div>
 
@@ -489,11 +511,9 @@
 <div id="setup" class="hidden">
   <div class="setup-card">
     <div class="flex items-center gap-3 mb-6">
-      <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-bold"
-            style="background:var(--fr)">CA</span>
       <div class="leading-tight">
-        <div class="text-lg font-bold">CA Tracker</div>
-        <div class="text-[11px]" style="color:var(--muted)">Set up your attempt</div>
+        <div class="brandmark brandmark-md"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+        <div class="text-[11px] mt-1.5" style="color:var(--muted)">Set up your attempt</div>
       </div>
     </div>
     <div class="setup-steps"><i id="sstep0"></i><i id="sstep1"></i><i id="sstep2"></i></div>
@@ -517,10 +537,9 @@
     <div>
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-[13px] font-bold tracking-tight"
-                style="background:var(--fr)">CA</span>
           <div class="leading-tight">
-            <div id="brandWho" class="text-[15px] font-bold">CA Tracker</div>
+            <div class="brandmark brandmark-sm mb-1"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+            <div id="brandWho" class="text-[12px] font-semibold truncate">&nbsp;</div>
             <div id="brandPapers" class="text-[10px]" style="color:var(--muted)">&nbsp;</div>
           </div>
         </div>
@@ -1091,7 +1110,10 @@
    Each has a STABLE id (p1..p4) that logs and targets reference, so renaming
    a paper never orphans its history. */
 const MAX_PAPERS = 4;
-const PALETTE = ['#2563eb','#7c3aed','#0d9488','#c2410c'];
+// Paper colours drawn from the site's own range: its teal and gold first, then
+// two that stay legible beside them on the deep navy field. Only new papers get
+// these - a colour someone already picked is theirs and is left alone.
+const PALETTE = ['#16a8ad','#c2a868','#8b9ff5','#f08a5d'];
 const DEFAULT_TEACHERS = ['Self Study','Coaching','Recorded'];
 
 const DEFAULTS = {
@@ -4273,7 +4295,7 @@ function renderBrand(){
   const who = document.getElementById('brandWho');
   if (who){
     const name = (state.profile && state.profile.name || '').trim();
-    who.textContent = name ? name : 'CA Tracker';
+    who.textContent = name || '';
     who.title = name ? `Signed in as ${name} on this browser` : '';
   }
 }
