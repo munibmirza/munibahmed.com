@@ -436,6 +436,31 @@
     .credit-gate a{font-size:1.15rem}
     .credit-lead{font-size:.72rem;color:var(--muted);margin-top:.5rem;line-height:1.5}
 
+    /* ---------- the maker chip ----------
+       The dashboard header carried a wide empty middle between the greeting and
+       the exam card. The credit sits there now, where a student passes it every
+       day, instead of only at the foot of the sidebar. */
+    .maker{display:inline-flex;align-items:center;gap:.6rem;
+      padding:.42rem .8rem .42rem .5rem;border-radius:.7rem;
+      border:1px solid var(--border);background:var(--surface);
+      text-decoration:none;white-space:nowrap;
+      transition:border-color .15s,box-shadow .15s,transform .15s}
+    .maker:hover{border-color:var(--fr);transform:translateY(-1px);
+      box-shadow:0 4px 14px -6px color-mix(in srgb,var(--fr) 55%,transparent)}
+    .maker-mark{display:grid;place-items:center;width:1.65rem;height:1.65rem;
+      border-radius:.42rem;background:#0a66c2;color:#fff;
+      font-family:"Space Grotesk","Inter",sans-serif;font-weight:700;
+      font-size:.8rem;line-height:1;letter-spacing:-.03em}
+    .maker-text{display:block;line-height:1.18}
+    .maker-label{display:block;font-size:.55rem;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--muted)}
+    .maker-name{display:block;font-family:"Space Grotesk","Inter",sans-serif;
+      font-weight:600;font-size:.88rem;letter-spacing:-.01em;color:var(--text);
+      transition:color .15s}
+    .maker:hover .maker-name{color:var(--fr)}
+    .maker-go{color:var(--muted);transition:color .15s,transform .15s}
+    .maker:hover .maker-go{color:var(--fr);transform:translate(1px,-1px)}
+
     /* ---------- how-to guide ---------- */
     .guide-step{position:relative;padding-left:3.1rem;padding-bottom:1.6rem}
     .guide-step:last-child{padding-bottom:0}
@@ -761,6 +786,15 @@
           <h1 id="dashWelcome" class="text-xl md:text-2xl font-bold">Dashboard</h1>
           <p class="text-sm" style="color:var(--muted)" id="dashSubline">—</p>
         </div>
+        <a class="maker lg:self-end" href="https://www.linkedin.com/in/munibahmed125/"
+           target="_blank" rel="noopener" title="Munib Mirza on LinkedIn">
+          <span class="maker-mark" aria-hidden="true">in</span>
+          <span class="maker-text">
+            <span class="maker-label">Built by</span>
+            <span class="maker-name">Munib Mirza</span>
+          </span>
+          <i data-lucide="arrow-up-right" class="maker-go w-3.5 h-3.5"></i>
+        </a>
         <div class="flex items-center gap-3 px-3.5 py-2 rounded-lg border" style="background:var(--surface);border-color:var(--border)">
           <i data-lucide="calendar-clock" class="w-4 h-4" style="color:var(--muted)"></i>
           <div>
