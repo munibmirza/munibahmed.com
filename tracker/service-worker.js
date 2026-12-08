@@ -8,7 +8,7 @@
    tracker keeps its layout and charts with no connection afterwards.
    Everything else: network first, cache as a fallback. */
 
-const VERSION = 'ca-tracker-v9';
+const VERSION = 'ca-tracker-v10';
 const SHELL = VERSION + '-shell';
 const LIB   = VERSION + '-lib';
 
