@@ -254,17 +254,16 @@
     .brandmark .ca{color:var(--fr)}
     .brandmark .tk{color:var(--text)}
     .brandrule{height:1px;background:var(--border);margin-top:.55rem}
+    /* the author's name, set directly under the wordmark in the same face */
+    .byline{font-family:"Space Grotesk","Inter",sans-serif;font-size:.8rem;font-weight:500;
+      color:var(--muted);margin-top:.45rem;letter-spacing:.01em}
+    .byline a{color:var(--text);font-weight:600;text-decoration:none;
+      border-bottom:1px solid var(--fr);padding-bottom:1px;transition:color .15s}
+    .byline a:hover{color:var(--fr)}
+    .byline-sm{font-size:.63rem;margin-top:.2rem}
     .brandmark-lg{font-size:2rem}
     .brandmark-md{font-size:1.35rem}
     .brandmark-sm{font-size:1.05rem}
-
-    /* ---- credit ---- */
-    .built-by{margin-top:1rem;font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;
-      color:var(--muted);opacity:.75;text-align:center}
-    .built-by a{font-weight:700;color:var(--muted);text-decoration:none;
-      border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
-    .built-by a:hover{color:var(--fr);border-bottom-color:var(--fr)}
-    .built-by-gate{margin-top:1.25rem}
 
     /* ---- account strip ---- */
     .avatar{width:1.75rem;height:1.75rem;border-radius:999px;object-fit:cover;flex-shrink:0}
@@ -319,6 +318,127 @@
     .tbar > .fill{height:100%;border-radius:999px;transition:width .4s}
     .tbar > .pace{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.55;border-radius:1px}
 
+    /* =================================================================
+       VISUAL LIFT
+       The panels were flat and all the same weight, so nothing on a screen
+       drew the eye first. Everything below adds depth without inventing new
+       colours: the site's own teal and gold, used in gradients, hairline
+       highlights and soft shadows.
+       ================================================================= */
+
+    /* a faint teal wash behind the top of every page, so the field is not
+       one dead block of navy */
+    body::before{
+      content:'';position:fixed;inset:0 0 auto 0;height:420px;z-index:-1;pointer-events:none;
+      background:radial-gradient(110% 100% at 22% 0%, var(--fr-soft) 0%, transparent 62%);
+    }
+
+    /* panels: a 1px light edge along the top catches the eye the way a real
+       surface would, and the shadow lifts them off the field */
+    .glass, .kpi{position:relative;overflow:hidden}
+    .glass::after, .kpi::after{
+      content:'';position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);
+    }
+    .dark .glass, .dark .kpi{box-shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.55)}
+    .glass{transition:border-color .18s, box-shadow .18s, transform .18s}
+
+    /* KPI tiles: a coloured rail names what the number is about at a glance */
+    .kpi{padding-top:1rem}
+    .kpi::before{
+      content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:var(--tone,var(--fr));opacity:.9;
+    }
+    .kpi[data-tone="fr"]  {--tone:var(--fr)}
+    .kpi[data-tone="au"]  {--tone:var(--au)}
+    .kpi[data-tone="ok"]  {--tone:var(--ok)}
+    .kpi[data-tone="warn"]{--tone:var(--warn)}
+    .kpi[data-tone="bad"] {--tone:var(--bad)}
+    .kpi{transition:transform .18s, box-shadow .18s, border-color .18s}
+    .kpi:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+    .kpi-val{font-size:1.65rem;letter-spacing:-.02em}
+
+    /* bars read as lit rather than painted */
+    .xp-track{height:.5rem}
+    .xp-fill{background:linear-gradient(90deg,var(--fr),var(--fr-bright,var(--fr)) 55%,var(--au));
+      box-shadow:0 0 12px -2px var(--fr)}
+    .tbar{height:.65rem}
+    .tbar > .fill{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0))}
+
+    /* nav: the live tab gets a solid rail and the hover a hint of one */
+    .nav-btn{transition:background .14s,color .14s,box-shadow .14s}
+    .nav-btn:hover{background:var(--surface-2)}
+
+    /* the ring behind the focus clock glows in its own colour */
+    .ring-fill{filter:drop-shadow(0 0 5px currentColor)}
+
+    /* ---------- chart cards ---------- */
+    .chart-card{
+      position:relative;overflow:hidden;background:var(--surface);
+      border:1px solid var(--border);border-radius:.9rem;padding:1.1rem 1.15rem 1.25rem;
+      box-shadow:var(--shadow);
+    }
+    .dark .chart-card{box-shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.55)}
+    .chart-card::after{
+      content:'';position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);
+    }
+    .chart-head{display:flex;align-items:baseline;justify-content:space-between;
+      gap:.75rem;margin-bottom:.9rem}
+    .chart-head h3{font-size:.9rem;font-weight:600;margin:0}
+    .chart-note{font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;
+      color:var(--muted);text-align:right;white-space:nowrap}
+    /* Chart.js is told not to keep its aspect ratio, so the box sets the height */
+    .chart-box{position:relative;height:230px}
+    @media (max-width:640px){ .chart-box{height:210px} }
+
+    /* ---------- the credit ----------
+       Not a footnote: whoever built the thing is named in the app's own voice,
+       in the site's display face, and it is the same block in all three places. */
+    .credit{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border);
+      text-align:center;line-height:1.25}
+    .credit .by{font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;
+      color:var(--muted);display:block;margin-bottom:.3rem}
+    .credit a{
+      font-family:"Space Grotesk","Inter",sans-serif;font-weight:600;letter-spacing:-.01em;
+      font-size:1rem;text-decoration:none;color:var(--text);
+      display:inline-block;padding-bottom:.1rem;
+      border-bottom:1.5px solid var(--fr);transition:color .15s,border-color .15s;
+    }
+    .credit a:hover{color:var(--fr)}
+    .credit .site{display:block;margin-top:.35rem;font-size:.62rem;letter-spacing:.07em;
+      text-transform:uppercase;color:var(--muted)}
+    .credit-gate{margin-top:1.6rem}
+    .credit-gate a{font-size:1.15rem}
+    .credit-lead{font-size:.72rem;color:var(--muted);margin-top:.5rem;line-height:1.5}
+
+    /* ---------- how-to guide ---------- */
+    .guide-step{position:relative;padding-left:3.1rem;padding-bottom:1.6rem}
+    .guide-step:last-child{padding-bottom:0}
+    .guide-step::before{
+      content:attr(data-n);position:absolute;left:0;top:0;
+      width:2.1rem;height:2.1rem;border-radius:.65rem;
+      display:flex;align-items:center;justify-content:center;
+      font-family:"Space Grotesk","Inter",sans-serif;font-weight:600;font-size:.95rem;
+      color:#fff;background:var(--fr);box-shadow:0 0 14px -4px var(--fr);
+    }
+    /* the rail joining one step to the next */
+    .guide-step::after{
+      content:'';position:absolute;left:1.05rem;top:2.35rem;bottom:.3rem;width:1.5px;
+      background:linear-gradient(180deg,var(--fr),transparent);opacity:.45;
+    }
+    .guide-step:last-child::after{display:none}
+    .guide-step h4{font-size:.95rem;margin:.25rem 0 .3rem}
+    .guide-step p{font-size:.82rem;color:var(--muted);line-height:1.6;margin:0}
+    .guide-step .where{display:inline-flex;align-items:center;gap:.3rem;
+      font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;
+      color:var(--fr);background:var(--fr-soft);border-radius:.35rem;
+      padding:.18rem .45rem;margin-top:.5rem}
+    .guide-tip{display:flex;gap:.65rem;align-items:flex-start;font-size:.8rem;
+      line-height:1.55;color:var(--muted);padding:.7rem .85rem;border-radius:.6rem;
+      background:var(--surface-2);border:1px solid var(--border)}
+    .guide-tip strong{color:var(--text);font-weight:600}
+
     /* ---------- print (monthly report) ---------- */
     @media print{
       @page{margin:14mm}
@@ -342,7 +462,8 @@
   <div>
     <div class="text-center mb-7">
       <div class="brandmark brandmark-lg"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
-      <div class="brandrule mx-auto" style="max-width:220px"></div>
+      <div class="byline">by <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a></div>
+      <div class="brandrule mx-auto" style="max-width:260px"></div>
       <p class="text-sm mt-4" style="color:var(--muted)">
         Track 1 to 4 papers in one attempt. Hours, wasted days, targets and revision.</p>
     </div>
@@ -438,10 +559,14 @@
       exported or deleted at any time from Settings.
     </p>
 
-    <p class="built-by built-by-gate">
-      Built by
+    <div class="credit credit-gate">
+      <span class="by">Designed and built by</span>
       <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a>
-    </p>
+      <p class="credit-lead">
+        A Chartered Accountancy student, building the tools he wanted while studying.
+        <br><span style="letter-spacing:.07em;text-transform:uppercase;font-size:.6rem">munibahmed.com</span>
+      </p>
+    </div>
   </div>
 </div>
 
@@ -513,6 +638,7 @@
     <div class="flex items-center gap-3 mb-6">
       <div class="leading-tight">
         <div class="brandmark brandmark-md"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+        <div class="byline byline-sm">by Munib Mirza</div>
         <div class="text-[11px] mt-1.5" style="color:var(--muted)">Set up your attempt</div>
       </div>
     </div>
@@ -538,7 +664,8 @@
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2.5">
           <div class="leading-tight">
-            <div class="brandmark brandmark-sm mb-1"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+            <div class="brandmark brandmark-sm"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
+            <div class="byline byline-sm mb-1">by Munib Mirza</div>
             <div id="brandWho" class="text-[12px] font-semibold truncate">&nbsp;</div>
             <div id="brandPapers" class="text-[10px]" style="color:var(--muted)">&nbsp;</div>
           </div>
@@ -551,6 +678,7 @@
 
       <nav class="space-y-1" id="navBar">
         <button data-tab="dashboard" class="nav-btn flex items-center space-x-3 w-full p-2.5 rounded-xl text-sm"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span></button>
+        <button data-tab="guide"     class="nav-btn flex items-center space-x-3 w-full p-2.5 rounded-xl text-sm"><i data-lucide="compass" class="w-4 h-4"></i><span>How to Use</span></button>
         <button data-tab="logs"      class="nav-btn flex items-center space-x-3 w-full p-2.5 rounded-xl text-sm"><i data-lucide="file-text" class="w-4 h-4"></i><span>Daily Log</span></button>
         <button onclick="openFocus()" class="nav-btn flex items-center space-x-3 w-full p-2.5 rounded-xl text-sm"><i data-lucide="timer" class="w-4 h-4"></i><span>Focus Timer</span></button>
         <button data-tab="calendar"  class="nav-btn flex items-center space-x-3 w-full p-2.5 rounded-xl text-sm"><i data-lucide="calendar" class="w-4 h-4"></i><span>Calendar</span></button>
@@ -578,10 +706,11 @@
       </div>
       <button id="acctBtn" class="chip w-full" data-accent="slate" onclick="accountAction()">Sign in to save</button>
 
-      <p class="built-by">
-        Built by
+      <div class="credit">
+        <span class="by">Built by</span>
         <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a>
-      </p>
+        <span class="site">munibahmed.com</span>
+      </div>
     </div>
 
     <div class="mt-4 pt-4 border-t space-y-2" style="border-color:var(--border)">
@@ -617,17 +746,18 @@
         </div>
       </div>
 
+      <div id="dashGuide"></div>
       <div id="dashMonthEnd"></div>
       <div id="dashBackup"></div>
 
       <!-- KPI ROW -->
       <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        <div class="kpi"><div class="kpi-label">Total Hours</div><div id="cmbHours" class="kpi-val">0</div><div class="kpi-sub" id="cmbHoursSub">all papers</div></div>
-        <div class="kpi"><div class="kpi-label">Lectures</div><div id="cmbLecs" class="kpi-val">0</div><div class="kpi-sub" id="cmbLecsSub">completed</div></div>
-        <div class="kpi"><div class="kpi-label">Streak</div><div id="cmbStreak" class="kpi-val">0</div><div class="kpi-sub">consecutive days</div></div>
-        <div class="kpi"><div class="kpi-label">Avg / Day</div><div id="cmbAvg" class="kpi-val">0h</div><div class="kpi-sub">on days studied</div></div>
-        <div class="kpi"><div class="kpi-label">Consistency</div><div id="dashConsistency" class="kpi-val" style="color:var(--ok)">0%</div><div class="kpi-sub" id="dashConsistencySub">days studied</div></div>
-        <div class="kpi"><div class="kpi-label">Wasted Days</div><div id="dashWasted" class="kpi-val" style="color:var(--bad)">0</div><div class="kpi-sub" id="dashWastedSub">since start</div></div>
+        <div class="kpi" data-tone="fr"><div class="kpi-label">Total Hours</div><div id="cmbHours" class="kpi-val" style="color:var(--fr)">0</div><div class="kpi-sub" id="cmbHoursSub">all papers</div></div>
+        <div class="kpi" data-tone="au"><div class="kpi-label">Lectures</div><div id="cmbLecs" class="kpi-val" style="color:var(--au)">0</div><div class="kpi-sub" id="cmbLecsSub">completed</div></div>
+        <div class="kpi" data-tone="fr"><div class="kpi-label">Streak</div><div id="cmbStreak" class="kpi-val">0</div><div class="kpi-sub">consecutive days</div></div>
+        <div class="kpi" data-tone="fr"><div class="kpi-label">Avg / Day</div><div id="cmbAvg" class="kpi-val">0h</div><div class="kpi-sub">on days studied</div></div>
+        <div class="kpi" data-tone="ok"><div class="kpi-label">Consistency</div><div id="dashConsistency" class="kpi-val" style="color:var(--ok)">0%</div><div class="kpi-sub" id="dashConsistencySub">days studied</div></div>
+        <div class="kpi" data-tone="bad"><div class="kpi-label">Wasted Days</div><div id="dashWasted" class="kpi-val" style="color:var(--bad)">0</div><div class="kpi-sub" id="dashWastedSub">since start</div></div>
       </div>
 
       <!-- XP / RANK -->
@@ -685,6 +815,128 @@
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm" style="background:var(--warn)"></span>Some papers</span>
             <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm" style="background:var(--bad)"></span>Nothing logged</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW TO USE ============ -->
+    <section id="tab-guide" class="tab-content hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold">How to use this tracker</h2>
+        <p class="text-sm" style="color:var(--muted)">
+          Seven steps, in order. The first two take ten minutes once; the third is the
+          daily habit everything else is built on.</p>
+      </div>
+
+      <div class="glass p-5 md:p-7 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="guide-step" data-n="1">
+          <h4>Set your papers, your start date and your exam date</h4>
+          <p>
+            Choose the 1&ndash;4 papers you are actually sitting this attempt and give each one its
+            real lecture count &mdash; that number is what every percentage in the app is measured
+            against. The start date decides which days count as wasted, and the exam date drives
+            the countdown and the pace line.
+          </p>
+          <span class="where"><i data-lucide="settings" class="w-3 h-3"></i>Settings &middot; Papers</span>
+        </div>
+
+        <div class="guide-step" data-n="2">
+          <h4>Set your targets before you start logging</h4>
+          <p>
+            Hours per week, per paper. Be honest rather than ambitious &mdash; a target you miss
+            every week stops telling you anything. The tick on each ring is where you should be
+            today, so you can see mid-week whether you are behind rather than finding out on
+            Sunday night.
+          </p>
+          <span class="where"><i data-lucide="target" class="w-3 h-3"></i>Targets</span>
+        </div>
+
+        <div class="guide-step" data-n="3">
+          <h4>Log every session, the same day you do it</h4>
+          <p>
+            Paper, lecture number, topic, teacher, and how long it took. Mark it a lecture or
+            self-study. This is the whole engine: hours, coverage, streak, consistency and wasted
+            days are all read off these entries, so a day you forget to log is a day the tracker
+            counts as wasted. Logging takes about fifteen seconds.
+          </p>
+          <span class="where"><i data-lucide="file-text" class="w-3 h-3"></i>Daily Log</span>
+        </div>
+
+        <div class="guide-step" data-n="4">
+          <h4>Study with the focus timer so logging happens for you</h4>
+          <p>
+            Pick a paper, start a block, and the timer writes the entry itself when it ends. Use
+            it on the days you cannot be bothered to log &mdash; the block and the logged hours can
+            then never drift apart.
+          </p>
+          <span class="where"><i data-lucide="timer" class="w-3 h-3"></i>Focus Timer</span>
+        </div>
+
+        <div class="guide-step" data-n="5">
+          <h4>Mark revisions on the 1&ndash;3&ndash;7&ndash;15 schedule</h4>
+          <p>
+            A topic learnt once is forgotten. When you cover something, the Revision tab schedules
+            it to come back after 1, 3, 7 and 15 days, and the badge in the sidebar tells you how
+            many are due. Anything that keeps going wrong goes on the weak-areas list.
+          </p>
+          <span class="where"><i data-lucide="repeat" class="w-3 h-3"></i>Revision</span>
+        </div>
+
+        <div class="guide-step" data-n="6">
+          <h4>Read the dashboard once a day, the report once a month</h4>
+          <p>
+            Wasted days and consistency are the two numbers worth watching &mdash; total hours
+            flatter you, those two do not. At month end, the Monthly Report prints the whole
+            picture on one page, which is the thing to show a parent or a teacher.
+          </p>
+          <span class="where"><i data-lucide="layout-dashboard" class="w-3 h-3"></i>Dashboard &middot; Monthly Report</span>
+        </div>
+
+        <div class="guide-step" data-n="7">
+          <h4>Your data follows your account &mdash; keep a backup anyway</h4>
+          <p>
+            Everything saves to your account the moment you type it, so signing in on your phone
+            shows the same figures as your laptop. Export a backup from the sidebar every few
+            weeks regardless: it is one file, and it is yours.
+          </p>
+          <span class="where"><i data-lucide="download" class="w-3 h-3"></i>Sidebar &middot; Backup</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="guide-tip">
+          <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 mt-0.5" style="color:var(--au)"></i>
+          <div><strong>Log the bad days too.</strong> Twenty minutes logged is worth more to you
+          than an empty day that you tell yourself was a write-off. The streak is built on
+          turning up, not on hours.</div>
+        </div>
+        <div class="guide-tip">
+          <i data-lucide="calendar-off" class="w-4 h-4 shrink-0 mt-0.5" style="color:var(--fr)"></i>
+          <div><strong>Mark genuine days off.</strong> Eid, a wedding, illness &mdash; mark the day off
+          in the Calendar and it stops counting against your consistency. Do not use it to hide
+          a day you simply did not study.</div>
+        </div>
+        <div class="guide-tip">
+          <i data-lucide="pencil" class="w-4 h-4 shrink-0 mt-0.5" style="color:var(--fr)"></i>
+          <div><strong>Name topics consistently.</strong> &ldquo;IAS 16&rdquo; and &ldquo;Property Plant
+          Equipment&rdquo; are counted as two different topics. Pick one name and reuse it &mdash; the
+          field suggests what you have typed before.</div>
+        </div>
+        <div class="guide-tip">
+          <i data-lucide="shield" class="w-4 h-4 shrink-0 mt-0.5" style="color:var(--ok)"></i>
+          <div><strong>Nobody else can see your figures.</strong> Not other students, and not the
+          person who built this. Your entries are readable only by your own account.</div>
+        </div>
+      </div>
+
+      <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-semibold text-sm">Ready?</h3>
+          <p class="text-xs" style="color:var(--muted)">Set the targets first, then log today's work.</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="chip" data-accent="slate" onclick="switchTab('targets')">Go to Targets</button>
+          <button class="chip on" data-accent="fr" onclick="switchTab('logs')">Log an entry</button>
         </div>
       </div>
     </section>
@@ -908,12 +1160,39 @@
 
     <!-- ============ ANALYTICS ============ -->
     <section id="tab-analytics" class="tab-content hidden space-y-6">
-      <h2 class="text-2xl font-bold">Analytics</h2>
+      <div>
+        <h2 class="text-2xl font-bold">Analytics</h2>
+        <p class="text-sm" style="color:var(--muted)">Where the hours actually went.</p>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm mb-3">Daily Hours — FR vs Audit (14 days)</h3><canvas id="chartDaily" height="180"></canvas></div>
-        <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm mb-3">Time Split</h3><canvas id="chartSplit" height="180"></canvas></div>
-        <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm mb-3">Hours by Teacher</h3><canvas id="chartTeacher" height="180"></canvas></div>
-        <div class="glass p-5 rounded-2xl border border-slate-200 dark:border-slate-800"><h3 class="font-bold text-sm mb-3">Cumulative Lectures</h3><canvas id="chartCumulative" height="180"></canvas></div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Daily hours</h3>
+            <span class="chart-note">last 14 days</span>
+          </div>
+          <div class="chart-box"><canvas id="chartDaily"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Time split</h3>
+            <span class="chart-note">by paper</span>
+          </div>
+          <div class="chart-box"><canvas id="chartSplit"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Hours by teacher</h3>
+            <span class="chart-note">all time</span>
+          </div>
+          <div class="chart-box"><canvas id="chartTeacher"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Cumulative lectures</h3>
+            <span class="chart-note">solid = you &middot; dashed = pace needed</span>
+          </div>
+          <div class="chart-box"><canvas id="chartCumulative"></canvas></div>
+        </div>
       </div>
     </section>
 
@@ -1119,15 +1398,12 @@ const DEFAULT_TEACHERS = ['Self Study','Coaching','Recorded'];
 const DEFAULTS = {
   startDate: '2026-08-01',
   examDate: '',
-  subjects: {
-    'p1': { id:'p1', label:'CFAP-01', name:'Financial Reporting', color:PALETTE[0],
-            total:120, dailyTarget:180, weeklyHours:21, monthlyHours:90,
-            teachers:[...DEFAULT_TEACHERS] },
-    'p2': { id:'p2', label:'CFAP-06', name:'Audit & Assurance', color:PALETTE[1],
-            total:80, dailyTarget:120, weeklyHours:14, monthlyHours:60,
-            teachers:[...DEFAULT_TEACHERS] }
-  },
-  paperOrder: ['p1','p2'],
+  /* No paper is picked for anybody. A new account starts with an empty
+     attempt and chooses its own papers in setup - CFAP-01 and CFAP-06 used
+     to sit here as defaults, which quietly put two papers on the dashboard
+     of students who do not sit them. */
+  subjects: {},
+  paperOrder: [],
   profile: { name:'', setupDone:false, crn:'', mobile:'' },
   // focus timer: completed blocks, and the length of each mode in minutes
   focus: { log: [], mins:{ focus:25, short:5, long:15 }, dailyTarget:4, sound:true, notify:false },
@@ -1161,6 +1437,9 @@ function paper(id){
       weeklyHours:0, monthlyHours:0, teachers:[] };
 }
 function paperCount(){ return papers().length; }
+/* The id of the first paper, or null while the attempt is still empty. Module
+   level code runs before setup, so it can never assume a paper is there. */
+function firstPaperId(){ const p = papers()[0]; return p ? p.id : null; }
 function nextPaperId(){
   for (let i=1; i<=MAX_PAPERS+4; i++) if (!state.subjects['p'+i]) return 'p'+i;
   return 'p'+Date.now();
@@ -1244,7 +1523,14 @@ function mergeSaved(data){
   const merged = applyMigrations(deepMerge(base, data || {}));
   // a blob that came from a previous save belongs to someone already set up
   merged.profile = merged.profile || { name:'', setupDone:false };
-  if (!merged.profile.setupDone) merged.profile.setupDone = true;
+  /* An older save predates the profile block, so it belongs to someone already
+     set up - but only if it actually carries something. The half-written blob a
+     brand-new account saves before setup has neither papers nor logs, and must
+     not be waved through, or the app would open with no papers at all. */
+  if (!merged.profile.setupDone &&
+      (Object.keys(merged.subjects || {}).length || (merged.logs || []).length)){
+    merged.profile.setupDone = true;
+  }
   return merged;
 }
 function loadState(){
@@ -1263,14 +1549,28 @@ function loadState(){
     }));
   }
   const oldSub = safeParse(store.get('cfap_subjects'));
-  if (oldSub) {
-    const ids = s.paperOrder || Object.keys(s.subjects);
-    if (oldSub.sub1Total && s.subjects[ids[0]]) s.subjects[ids[0]].total = oldSub.sub1Total;
-    if (oldSub.sub6Total && s.subjects[ids[1]]) s.subjects[ids[1]].total = oldSub.sub6Total;
-  }
   const oldExam = store.get('cfap_exam_date');
-  if (oldExam) s.examDate = oldExam;
-  if (s.logs.length || oldSub || oldExam) s.profile.setupDone = true;
+  if (s.logs.length || oldSub || oldExam){
+    /* The first version of this tracker was hard-wired to two papers, so data in
+       that shape has to arrive with those two papers or its entries would have
+       nothing to belong to. New accounts never take this path - they start with
+       no papers and pick their own in setup. */
+    s.subjects = {
+      'p1': { id:'p1', label:'CFAP-01', name:'Financial Reporting', color:PALETTE[0],
+              total:(oldSub && oldSub.sub1Total) || 120, dailyTarget:180,
+              weeklyHours:21, monthlyHours:90, teachers:[...DEFAULT_TEACHERS] },
+      'p2': { id:'p2', label:'CFAP-06', name:'Audit & Assurance', color:PALETTE[1],
+              total:(oldSub && oldSub.sub6Total) || 80, dailyTarget:120,
+              weeklyHours:14, monthlyHours:60, teachers:[...DEFAULT_TEACHERS] }
+    };
+    s.paperOrder = ['p1','p2'];
+    s.logs.forEach(l => {
+      if (l.subject === 'CFAP-01' || l.subject === 'sub1') l.subject = 'p1';
+      if (l.subject === 'CFAP-06' || l.subject === 'sub6') l.subject = 'p2';
+    });
+    if (oldExam) s.examDate = oldExam;
+    s.profile.setupDone = true;
+  }
   return s;
 }
 function safeParse(v){ try { return JSON.parse(v); } catch(e){ return null; } }
@@ -1412,7 +1712,7 @@ document.getElementById('themeToggle').addEventListener('click', () => {
 /* NOTE: this object must NOT be called `form` — inside an inline onclick on a
    <button>, the name `form` resolves to the button's own .form property (null),
    which silently broke every chip that tried to assign to it. */
-let entry = { kind:'lecture', subject: papers()[0].id, teacher: 'Self Study', minutes: 60, status:'Completed', difficulty:'Medium' };
+let entry = { kind:'lecture', subject: firstPaperId(), teacher: 'Self Study', minutes: 60, status:'Completed', difficulty:'Medium' };
 
 /* A self-study session adds hours but is NOT a lecture: it never counts
    toward lectures completed, syllabus %, or the next lecture number.
@@ -1449,7 +1749,7 @@ document.addEventListener('click', e => {
 });
 
 function renderPickers(){
-  if (!state.subjects[entry.subject]) entry.subject = papers()[0].id;
+  if (!state.subjects[entry.subject]) entry.subject = firstPaperId();
   const subj = paper(entry.subject);
   const tint = `--chip:${subj.color}`;      // drives .chip.on[data-accent="paper"]
   const self = entry.kind === 'self';
@@ -1642,6 +1942,26 @@ function toast(msg){
 ========================================================= */
 function renderDashboard(){
   const st = calendarStats();
+
+  /* Nothing logged yet means the dashboard is all zeroes, which tells a new
+     student nothing. Point them at the guide instead, and drop the banner for
+     good the moment they log something. */
+  const g = document.getElementById('dashGuide');
+  if (g){
+    g.innerHTML = state.logs.length ? '' :
+      `<div class="p-4 rounded-xl flex flex-wrap items-center justify-between gap-3"
+            style="background:var(--fr-soft);border:1px solid color-mix(in srgb,var(--fr) 38%,transparent)">
+         <div class="flex items-start gap-3">
+           <i data-lucide="compass" class="w-5 h-5 shrink-0 mt-0.5" style="color:var(--fr)"></i>
+           <div>
+             <div class="font-semibold text-sm">New here? Read this first.</div>
+             <div class="text-xs" style="color:var(--muted)">
+               Seven steps: set your targets, then log your work. Two minutes.</div>
+           </div>
+         </div>
+         <button class="chip on" data-accent="fr" onclick="switchTab('guide')">How to use the tracker</button>
+       </div>`;
+  }
   document.getElementById('dashSubline').textContent =
     `Day ${st.total} · started ${prettyDate(state.startDate)}`;
   document.getElementById('dashWasted').textContent = st.wasted;
@@ -1891,7 +2211,7 @@ function renderMonthlyTarget(){
 }
 
 /* ---------- manual target entry ---------- */
-let tgtForm = { kind:'week', subject:papers()[0].id, hours:20, date:null };
+let tgtForm = { kind:'week', subject:firstPaperId(), hours:20, date:null };
 const HOUR_PRESETS = [5,10,15,20,25,30,40,50,60,80,90,100];
 
 function setTgt(field, val){
@@ -1905,7 +2225,7 @@ function currentPeriodKey(){
 }
 function renderTargetForm(){
   if (!tgtForm.date) tgtForm.date = ymd(today());
-  if (!state.subjects[tgtForm.subject]) tgtForm.subject = papers()[0].id;
+  if (!state.subjects[tgtForm.subject]) tgtForm.subject = firstPaperId();
   const s = paper(tgtForm.subject);
 
   document.getElementById('tgtKind').innerHTML =
@@ -2352,8 +2672,8 @@ function removePaper(key){
     const t = state.targets[kind] || {};
     delete t[key];
   });
-  if (entry.subject === key) entry.subject = papers()[0].id;
-  if (tgtForm.subject === key) tgtForm.subject = papers()[0].id;
+  if (entry.subject === key) entry.subject = firstPaperId();
+  if (tgtForm.subject === key) tgtForm.subject = firstPaperId();
   if (filters.subject === key) filters.subject = 'All';
   save(); renderAll();
   toast(`${s.label} removed.`);
@@ -2366,40 +2686,156 @@ let charts = {};
 function renderCharts(){
   Object.values(charts).forEach(c => c && c.destroy());
   const dark = document.documentElement.classList.contains('dark');
-  const grid = dark ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.15)';
-  const tick = dark ? '#94a3b8' : '#475569';
+  const grid = dark ? 'rgba(255,255,255,.07)' : 'rgba(11,26,34,.07)';
+  const tick = dark ? '#9fb1bb' : '#5d7079';
+  const css  = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* One look for every chart in the app: the site's typeface, hairline grid on
+     one axis only, and a dark panel tooltip instead of the library's default. */
   Chart.defaults.color = tick;
+  Chart.defaults.font.family = '"Inter", ui-sans-serif, system-ui, sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.font.weight = 500;
+  /* Set field by field: replacing Chart.defaults.animation wholesale drops the
+     metadata the library attaches to that object, and every chart then fails
+     to draw at all. */
+  Chart.defaults.animation.duration = 650;
+  Chart.defaults.animation.easing = 'easeOutQuart';
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+  Chart.defaults.plugins.legend.labels.boxWidth = 7;
+  Chart.defaults.plugins.legend.labels.boxHeight = 7;
+  Chart.defaults.plugins.legend.labels.padding = 14;
+  Chart.defaults.plugins.tooltip.backgroundColor = dark ? 'rgba(11,26,34,.94)' : 'rgba(11,26,34,.92)';
+  Chart.defaults.plugins.tooltip.borderColor = dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.18)';
+  Chart.defaults.plugins.tooltip.borderWidth = 1;
+  Chart.defaults.plugins.tooltip.titleFont = { family:'"Space Grotesk", sans-serif', weight:'600', size:12 };
+  Chart.defaults.plugins.tooltip.bodyFont = { family:'"Inter", sans-serif', size:11.5 };
+  Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
+  Chart.defaults.plugins.tooltip.bodyColor = '#ffffff';
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.plugins.tooltip.displayColors = true;
+  Chart.defaults.plugins.tooltip.boxPadding = 5;
+
+  const axes = (xGrid, yGrid) => ({
+    x: { grid:{ color: xGrid ? grid : 'transparent', drawBorder:false, tickLength:0 },
+         border:{ display:false }, ticks:{ maxRotation:0, autoSkipPadding:14, padding:6 } },
+    y: { grid:{ color: yGrid ? grid : 'transparent', drawBorder:false, tickLength:0 },
+         border:{ display:false }, ticks:{ padding:8 }, beginAtZero:true }
+  });
+
+  /* A colour fading into nothing, so an area fill reads as depth rather than
+     as a second solid block of the same colour. */
+  function fade(ctx, hex, from, to){
+    const a = ctx.chart.chartArea;
+    if (!a) return hex + '22';
+    const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+    g.addColorStop(0, hex + from);
+    g.addColorStop(1, hex + to);
+    return g;
+  }
 
   const plist = papers();
   const days = [...Array(14)].map((_,i)=>ymd(addDays(today(), -(13-i))));
   const labels = days.map(d => d.slice(5));
+
   charts.daily = new Chart(document.getElementById('chartDaily'), {
     type:'bar',
     data:{ labels, datasets: plist.map(p => ({
       label: p.label,
       data: days.map(d => +hrs(minutesOn(d, p.id))),
-      backgroundColor: p.color, borderRadius:4
+      backgroundColor: ctx => fade(ctx, p.color, 'ff', 'aa'),
+      hoverBackgroundColor: p.color,
+      borderRadius: 5, borderSkipped:false, maxBarThickness: 26
     }))},
-    options:{ responsive:true, scales:{ x:{stacked:true, grid:{color:grid}}, y:{stacked:true, grid:{color:grid}} } }
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      scales:{
+        x:{ stacked:true, grid:{ color:'transparent', tickLength:0 }, border:{display:false},
+            ticks:{ maxRotation:0, autoSkipPadding:10, padding:6 } },
+        y:{ stacked:true, grid:{ color:grid, tickLength:0 }, border:{display:false},
+            beginAtZero:true, ticks:{ padding:8, callback:v => v + 'h' } }
+      },
+      plugins:{ tooltip:{ callbacks:{ label: c => ' ' + c.dataset.label + '  ' + c.parsed.y + ' h' } } }
+    }
   });
 
+  const splitMins = plist.map(p => +hrs(countsFor(p.id).mins));
   charts.split = new Chart(document.getElementById('chartSplit'), {
     type:'doughnut',
     data:{ labels: plist.map(p=>p.label), datasets:[{
-      data: plist.map(p => +hrs(countsFor(p.id).mins)),
-      backgroundColor: plist.map(p=>p.color), borderWidth:0 }]},
-    options:{ responsive:true }
+      data: splitMins,
+      backgroundColor: plist.map(p=>p.color),
+      borderWidth: 3,
+      borderColor: css('--surface') || (dark ? '#102730' : '#ffffff'),
+      hoverOffset: 8, hoverBorderColor: css('--surface') }]},
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{
+        legend:{ position:'bottom' },
+        tooltip:{ callbacks:{ label: c => {
+          const tot = splitMins.reduce((a,b)=>a+b,0) || 1;
+          return ' ' + c.label + '  ' + c.parsed + ' h  (' + Math.round(c.parsed/tot*100) + '%)';
+        } } }
+      }
+    },
+    /* total hours written in the hole, so the ring is not just decoration */
+    plugins:[{
+      id:'splitCentre',
+      afterDraw(ch){
+        const tot = splitMins.reduce((a,b)=>a+b,0);
+        const a = ch.chartArea; if (!a) return;
+        const x = (a.left+a.right)/2, y = (a.top+a.bottom)/2;
+        const c = ch.ctx;
+        c.save();
+        c.textAlign='center'; c.textBaseline='middle';
+        c.fillStyle = css('--text') || tick;
+        c.font = '600 20px "Space Grotesk", sans-serif';
+        c.fillText(Math.round(tot*10)/10 + 'h', x, y - 7);
+        c.fillStyle = tick;
+        c.font = '500 10px "Inter", sans-serif';
+        c.fillText('LOGGED', x, y + 12);
+        c.restore();
+      }
+    }]
   });
 
   const byT = {};
   state.logs.forEach(l => { const k = (l.teacher||'—'); byT[k] = (byT[k]||0) + (+l.duration||0); });
-  const tKeys = Object.keys(byT);
+  const tKeys = Object.keys(byT).sort((a,b) => byT[b]-byT[a]);
   charts.teacher = new Chart(document.getElementById('chartTeacher'), {
     type:'bar',
-    data:{ labels:tKeys, datasets:[{ label:'Hours', data:tKeys.map(k=>+hrs(byT[k])), backgroundColor:'#22d3ee', borderRadius:4 }]},
-    options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{x:{grid:{color:grid}},y:{grid:{color:grid}}} }
+    data:{ labels:tKeys, datasets:[{
+      label:'Hours', data:tKeys.map(k=>+hrs(byT[k])),
+      backgroundColor: ctx => {
+        const a = ctx.chart.chartArea;
+        if (!a) return css('--fr');
+        const g = ctx.chart.ctx.createLinearGradient(a.left, 0, a.right, 0);
+        g.addColorStop(0, css('--fr'));
+        g.addColorStop(1, css('--au'));
+        return g;
+      },
+      borderRadius: 5, borderSkipped:false, maxBarThickness: 20 }]},
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false},
+                tooltip:{ callbacks:{ label: c => ' ' + c.parsed.x + ' hours' } } },
+      scales:{ x:{ grid:{color:grid, tickLength:0}, border:{display:false}, beginAtZero:true,
+                   ticks:{padding:8, callback:v=>v+'h'} },
+               y:{ grid:{color:'transparent', tickLength:0}, border:{display:false}, ticks:{padding:8} } }
+    }
   });
 
+  /* ---------- cumulative lectures, against the pace you need ----------
+     Real progress is a staircase: it climbs on a day with lectures and sits
+     still on a day without. Drawn point to point that reads as a line that
+     stops dead every few pixels, which is what it looked like. Two changes:
+     monotone interpolation, which curves through the steps without ever
+     inventing a dip the data does not have, and no dot at every day. The
+     dashed line behind it is the straight pace from your start date to the
+     exam - the only genuinely smooth line here, and the one to stay above. */
   const allDays = [];
   for (let d = parseYMD(state.startDate); d <= today(); d = addDays(d,1)) allDays.push(ymd(d));
   const running = {}, cum = {};
@@ -2411,13 +2847,43 @@ function renderCharts(){
       cum[p.id].push(running[p.id]);
     });
   });
+
+  const datasets = plist.map(p => ({
+    label: p.label, data: cum[p.id],
+    borderColor: p.color,
+    backgroundColor: ctx => fade(ctx, p.color, '38', '03'),
+    borderWidth: 2.5, fill:true,
+    cubicInterpolationMode:'monotone', tension:.4,
+    pointRadius: 0, pointHoverRadius: 5,
+    pointBackgroundColor: p.color,
+    pointHoverBorderColor: css('--surface'), pointHoverBorderWidth: 2,
+    order: 1
+  }));
+
+  // the pace line: every paper's lectures added up, spread evenly to exam day
+  const totalLectures = plist.reduce((a,p) => a + (+p.total || 0), 0);
+  if (state.examDate && totalLectures > 0){
+    const span = Math.max(1, dayDiff(parseYMD(state.startDate), parseYMD(state.examDate)));
+    const perDay = totalLectures / span;
+    datasets.push({
+      label: 'Pace needed',
+      data: allDays.map((_,i) => Math.round(perDay * i * 10) / 10),
+      borderColor: tick, borderWidth: 1.5, borderDash:[5,5],
+      fill:false, tension:0, pointRadius:0, pointHoverRadius:0, order: 0
+    });
+  }
+
   charts.cumulative = new Chart(document.getElementById('chartCumulative'), {
     type:'line',
-    data:{ labels: allDays.map(d=>d.slice(5)), datasets: plist.map(p => ({
-      label: p.label, data: cum[p.id],
-      borderColor: p.color, backgroundColor: p.color+'33', tension:.3, fill:true
-    }))},
-    options:{ responsive:true, scales:{x:{grid:{color:grid}},y:{grid:{color:grid}}} }
+    data:{ labels: allDays.map(d=>d.slice(5)), datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      elements:{ line:{ capBezierPoints:true } },
+      scales: axes(false, true),
+      plugins:{ tooltip:{ callbacks:{
+        label: c => ' ' + c.dataset.label + '  ' + c.parsed.y + ' lectures' } } }
+    }
   });
 }
 
@@ -3028,11 +3494,32 @@ function importJSON(e){
       if (Array.isArray(data.logs)) data.logs = data.logs.map(l => ({...l, teacher: l.teacher ?? l.faculty ?? ''}));
       const old = data.__oldTotals; delete data.__oldTotals;
       state = mergeSaved(data);
+      /* A backup from the two-paper version carries no paper list of its own,
+         and papers are no longer defaulted in, so rebuild the pair its entries
+         expect. Without this the restore would land on an attempt with no
+         papers at all. */
+      if (old && !Object.keys(state.subjects).length){
+        state.subjects = {
+          'p1': { id:'p1', label:'CFAP-01', name:'Financial Reporting', color:PALETTE[0],
+                  total:120, dailyTarget:180, weeklyHours:21, monthlyHours:90,
+                  teachers:[...DEFAULT_TEACHERS] },
+          'p2': { id:'p2', label:'CFAP-06', name:'Audit & Assurance', color:PALETTE[1],
+                  total:80, dailyTarget:120, weeklyHours:14, monthlyHours:60,
+                  teachers:[...DEFAULT_TEACHERS] }
+        };
+        state.paperOrder = ['p1','p2'];
+        state.logs.forEach(l => {
+          if (l.subject === 'CFAP-01' || l.subject === 'sub1') l.subject = 'p1';
+          if (l.subject === 'CFAP-06' || l.subject === 'sub6') l.subject = 'p2';
+        });
+      }
       if (old){
         const ids = paperIds();
         if (state.subjects[ids[0]]) state.subjects[ids[0]].total = old['CFAP-01'] || 120;
         if (state.subjects[ids[1]]) state.subjects[ids[1]].total = old['CFAP-06'] || 80;
       }
+      // a restore that somehow left no papers must go back through setup, not open empty
+      if (!Object.keys(state.subjects).length) state.profile.setupDone = false;
       save(); boot(); alert('Backup restored.');
     } catch(err){ alert('Invalid backup file.'); }
   };
@@ -3280,6 +3767,52 @@ function applyPersistence(){
    here until onAuthStateChanged hands us the new user. */
 let pendingSignup = null;
 
+/* True only while a sign-up is half-finished: the Firebase account exists but
+   its CRN has not been claimed yet. onAuthStateChanged fires the moment the
+   account is created, and must not open the tracker until we know the CRN is
+   not already somebody else s. */
+let signupGuard = false;
+
+/* One CRN, one account. Two students who type the same number in different
+   ways - 1234-567, 1234567, 1234 567 - are the same student, so compare on a
+   stripped, upper-cased key. */
+function crnKey(v){ return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+/* crns/<key> is a tiny register: one document per CRN, holding the uid that
+   owns it. Its rules let a signed-in person read one entry and create their
+   own, and never list the collection - so a CRN can be checked without
+   exposing anybody s details.
+
+   If the rules for it have not been published yet the read is refused. That is
+   reported as unavailable rather than as a clash: refusing every sign-up
+   because a check cannot run would be worse than letting a duplicate through. */
+async function claimCrn(user, crn, email){
+  const ref = fb.db.collection('crns').doc(crnKey(crn));
+  let snap;
+  try {
+    snap = await ref.get();
+  } catch(e){
+    console.warn('CRN uniqueness check unavailable - publish the rules for /crns', e);
+    return { ok:true, checked:false };
+  }
+  if (snap.exists && snap.data() && snap.data().uid !== user.uid) return { ok:false, checked:true };
+  try {
+    await ref.set({ uid:user.uid, crn:String(crn).trim().slice(0,20),
+                    email:String(email || '').toLowerCase().slice(0,120), at:Date.now() });
+  } catch(e){
+    console.warn('could not record the CRN', e);
+  }
+  return { ok:true, checked:true };
+}
+
+/* Accounts made before the register existed are not in it. Add them quietly on
+   next sign-in, so their CRNs start blocking duplicates too. */
+function backfillCrn(){
+  const crn = state.profile && state.profile.crn;
+  if (!crn || !fb.user || !fb.db) return;
+  claimCrn(fb.user, crn, fb.user.email).catch(() => {});
+}
+
 function gateBusy(on, label){
   const btn = document.getElementById('gateSubmit');
   btn.disabled = on;
@@ -3300,9 +3833,6 @@ function submitGate(){
     if (!crnOk(crn))      return gateErr('Enter your CRN - the registration number ICAP gave you.');
     if (!mobileOk(mobile))return gateErr('Enter a mobile number we could actually reach you on, e.g. 0300 1234567.');
 
-    // Carried across to afterSignIn, which only receives the Firebase user.
-    pendingSignup = { crn: crn.slice(0,20), mobile: mobile.slice(0,20) };
-
     // The checklist already shows these, but never trust the button alone.
     const r = passRules(pass, name, email);
     if (!r.len)   return gateErr('Use at least ' + MIN_PASS + ' characters - this protects months of your work.');
@@ -3310,12 +3840,7 @@ function submitGate(){
     if (!r.guess) return gateErr('That one is too easy to guess. Avoid your own name, your email and common words.');
     if (!r.match) return gateErr('The two passwords do not match.');
 
-    gateBusy(true, 'Creating your account...');
-    applyPersistence()
-      .then(() => fb.auth.createUserWithEmailAndPassword(email, pass))
-      .then(cred => cred.user.updateProfile({ displayName: name })
-        .then(() => { try { cred.user.sendEmailVerification(); } catch(e){} }))
-      .catch(e => { gateBusy(false); gateErr(authMessage(e)); });
+    doSignup(email, pass, name, crn, mobile);
   } else {
     gateBusy(true, 'Signing in...');
     applyPersistence()
@@ -3323,6 +3848,44 @@ function submitGate(){
       .catch(e => { gateBusy(false); gateErr(authMessage(e)); });
   }
 }
+/* Sign-up, in order: Firebase rejects an email that already has an account, and
+   the CRN register rejects a number that already belongs to one. A CRN clash is
+   found only after the account exists, so that account is deleted again - the
+   student is never left with a half-made login they cannot use. */
+async function doSignup(email, pass, name, crn, mobile){
+  signupGuard = true;
+  gateBusy(true, 'Creating your account...');
+  let cred = null;
+  try {
+    await applyPersistence();
+    cred = await fb.auth.createUserWithEmailAndPassword(email, pass);
+  } catch(e){
+    signupGuard = false;
+    gateBusy(false);
+    return gateErr(authMessage(e));
+  }
+  try {
+    gateBusy(true, 'Checking your CRN...');
+    const claim = await claimCrn(cred.user, crn, email);
+    if (!claim.ok){
+      try { await cred.user.delete(); }
+      catch(e){ try { await fb.auth.signOut(); } catch(_e){} }
+      signupGuard = false;
+      gateBusy(false);
+      return gateErr('CRN ' + crn + ' is already registered. If that is yours, sign in instead - or use Forgot? to reset the password.');
+    }
+    await cred.user.updateProfile({ displayName: name });
+    try { await cred.user.sendEmailVerification(); } catch(e){}
+    pendingSignup = { crn: String(crn).slice(0,20), mobile: String(mobile).slice(0,20) };
+    signupGuard = false;
+    afterSignIn(fb.auth.currentUser || cred.user);
+  } catch(e){
+    signupGuard = false;
+    gateBusy(false);
+    gateErr(authMessage(e));
+  }
+}
+
 function resetPassword(){
   const email = document.getElementById('gateEmail').value.trim();
   if (!email) return gateErr('Type your email above first, then press Forgot.');
@@ -3516,6 +4079,7 @@ async function afterSignIn(user){
   boot();
   watchCloud();
   pushCloud();
+  backfillCrn();
 }
 
 /* ---------- start-up ---------- */
@@ -3535,6 +4099,7 @@ function startApp(){
   }
   showGate();
   fb.auth.onAuthStateChanged(user => {
+    if (signupGuard) return;          // sign-up still checking the CRN
     if (user) afterSignIn(user);
     else { fb.user = null; renderAccount(); showGate(); }
   });
@@ -3600,7 +4165,7 @@ function notify(title, body){
 }
 
 function openFocus(){
-  if (!state.subjects[timer.paper]) timer.paper = entry.subject || papers()[0].id;
+  if (!state.subjects[timer.paper]) timer.paper = entry.subject || firstPaperId();
   if (!timer.running) focusSetMode(timer.mode, true);
   document.getElementById('focus').classList.remove('hidden');
   renderFocus();
@@ -4249,7 +4814,11 @@ function finishSetup(){
   });
   state.startDate = setupData.start;
   state.examDate = setupData.exam || '';
-  state.profile = { name: setupData.name.trim(), setupDone: true };
+  // keep everything else the profile already holds - the CRN and mobile
+  // number given at sign-up live here and were being wiped by this line
+  state.profile = Object.assign({}, state.profile, {
+    name: setupData.name.trim(), setupDone: true
+  });
 
   // nothing may still point at a paper that no longer exists
   entry.subject = order[0];
@@ -4356,7 +4925,10 @@ function registerWorker(){
 }
 function boot(){
   registerWorker();
-  if (needsSetup()){ openSetup(); return; }     // nothing to show until the attempt is set up
+  /* Nothing to show until the attempt is set up. The paper count is checked as
+     well as the flag: an attempt with no papers has nothing for the dashboard
+     to measure, and every figure on it would read zero out of zero. */
+  if (needsSetup() || !paperCount()){ openSetup(); return; }
   document.getElementById('setProfileName').value   = (state.profile && state.profile.name) || '';
   document.getElementById('setProfileCrn').value    = (state.profile && state.profile.crn) || '';
   document.getElementById('setProfileMobile').value = (state.profile && state.profile.mobile) || '';

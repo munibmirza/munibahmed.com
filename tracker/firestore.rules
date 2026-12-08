@@ -33,6 +33,34 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
+    /* One CRN, one account.
+       crns/<key> holds nothing but the uid that owns that CRN, so sign-up can
+       ask "is this number already taken?" without any student being able to
+       read, list or alter anyone else's entry. The key is the CRN stripped to
+       letters and digits and upper-cased, so 1234-567 and 1234 567 collide. */
+    match /crns/{crnKey} {
+
+      // One entry at a time, by key, and only while signed in. Never a listing.
+      allow get: if request.auth != null;
+      allow list: if false;
+
+      // Claiming a free CRN: only for yourself, and only these four fields.
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['uid','crn','email','at'])
+                    && request.resource.data.crn is string
+                    && request.resource.data.crn.size() <= 20;
+
+      // Rewriting your own entry is allowed; taking over someone else's is not.
+      allow update: if request.auth != null
+                    && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['uid','crn','email','at']);
+
+      // A CRN is never released - deleting one would let it be re-registered.
+      allow delete: if false;
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

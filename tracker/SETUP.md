@@ -51,6 +51,12 @@ beyond the hashed password Firebase stores.
 > This step is the one that actually protects your users. The rules say: each signed-in
 > person can read and write one document — their own — and nothing else.
 
+**Re-publish the rules whenever `firestore.rules` changes in this repo.** They are not
+deployed by `git push`; the console is the only place they live. The file now also covers
+the `crns` collection, which is what stops two accounts registering the same CRN. Until
+those rules are published that check cannot run: sign-up still works, duplicates simply
+are not caught, and the browser console says so.
+
 ## 5. Paste your config into the site
 
 Open **`tracker/firebase-config.js`** in this repo and replace the six `PASTE_…`
@@ -116,6 +122,21 @@ CRN and mobile are kept with that student's own data — you can see both in
 Settings. Validation is deliberately loose (CRN: 4–20 characters containing a
 digit; mobile: 10–15 digits, Pakistani formats recognised), because a format
 guess that is too strict locks real people out.
+
+**One email, one account; one CRN, one account.** Firebase rejects a second account
+on an email address that already has one. The CRN is checked against the `crns`
+collection, where each document is one CRN holding nothing but the user id that
+owns it — so sign-up can ask "is this taken?" without any student being able to
+read, list or alter anybody's entry. Comparison ignores case, spaces and dashes,
+so `1234-567` and `1234 567` are the same number. If the CRN turns out to be taken,
+the half-made Firebase account is deleted again rather than left behind.
+
+Accounts created before this existed are added to the register quietly the next
+time they sign in.
+
+**No paper is chosen for anybody.** A new account starts with an empty attempt and
+picks its own papers in setup. CFAP-01 and CFAP-06 used to be pre-filled, which put
+two papers on the dashboard of students who were not sitting them.
 
 Four password rules have to go green before the button will work, and they are
 checked again on submit:
@@ -200,3 +221,11 @@ Settings → **Restore** with that file.
 
 **Deleting a user.** *Authentication → Users* → delete the account. That removes their
 sign-in but not their Firestore document; delete that from *Firestore → Data* too.
+Their CRN stays claimed in `crns` — the rules do not allow anyone, including the app,
+to release one. To free a CRN so it can be registered again, delete that document
+yourself from *Firestore → Data → crns*.
+
+**"How to Use".** There is a guide inside the tracker, second in the sidebar: seven
+steps in the order a student should actually do them, plus four things people get
+wrong. A student who has logged nothing sees a banner on the dashboard pointing at
+it, and the banner disappears for good once they log their first entry.
