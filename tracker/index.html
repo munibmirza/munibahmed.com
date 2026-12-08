@@ -407,7 +407,17 @@
     }
     .credit a:hover{color:var(--fr)}
     .credit .site{display:block;margin-top:.35rem;font-size:.62rem;letter-spacing:.07em;
-      text-transform:uppercase;color:var(--muted)}
+      text-transform:uppercase;color:var(--muted);text-decoration:none;
+      border-bottom:none;font-family:inherit;font-weight:600;transition:color .15s}
+    .credit .site:hover{color:var(--fr)}
+    /* these sit inside .credit, so they have to out-specify `.credit a` above,
+       which would otherwise make them as large as the name itself */
+    .credit .credit-alt{display:inline;font-family:"Inter",sans-serif;
+      font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;
+      color:var(--muted);text-decoration:none;padding-bottom:0;
+      border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+    .credit .credit-alt:hover{color:var(--fr);border-bottom-color:var(--fr)}
+    .credit-dot{color:var(--muted);opacity:.5;margin:0 .35rem;font-size:.62rem}
     .credit-gate{margin-top:1.6rem}
     .credit-gate a{font-size:1.15rem}
     .credit-lead{font-size:.72rem;color:var(--muted);margin-top:.5rem;line-height:1.5}
@@ -462,7 +472,7 @@
   <div>
     <div class="text-center mb-7">
       <div class="brandmark brandmark-lg"><span class="ca">CA</span><span class="tk"> Tracker</span></div>
-      <div class="byline">by <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a></div>
+      <div class="byline">by <a href="https://www.linkedin.com/in/munibahmed125/" target="_blank" rel="noopener">Munib Mirza</a></div>
       <div class="brandrule mx-auto" style="max-width:260px"></div>
       <p class="text-sm mt-4" style="color:var(--muted)">
         Track 1 to 4 papers in one attempt. Hours, wasted days, targets and revision.</p>
@@ -561,10 +571,13 @@
 
     <div class="credit credit-gate">
       <span class="by">Designed and built by</span>
-      <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a>
+      <a href="https://www.linkedin.com/in/munibahmed125/" target="_blank" rel="noopener">Munib Mirza</a>
       <p class="credit-lead">
         A Chartered Accountancy student, building the tools he wanted while studying.
-        <br><span style="letter-spacing:.07em;text-transform:uppercase;font-size:.6rem">munibahmed.com</span>
+        <br>
+        <a class="credit-alt" href="https://www.linkedin.com/in/munibahmed125/" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <span class="credit-dot">&middot;</span>
+        <a class="credit-alt" href="https://munibahmed.com" target="_blank" rel="noopener">munibahmed.com</a>
       </p>
     </div>
   </div>
@@ -708,8 +721,8 @@
 
       <div class="credit">
         <span class="by">Built by</span>
-        <a href="https://munibahmed.com" target="_blank" rel="noopener">Munib Mirza</a>
-        <span class="site">munibahmed.com</span>
+        <a href="https://www.linkedin.com/in/munibahmed125/" target="_blank" rel="noopener">Munib Mirza</a>
+        <a class="site" href="https://www.linkedin.com/in/munibahmed125/" target="_blank" rel="noopener">Connect on LinkedIn</a>
       </div>
     </div>
 

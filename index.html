@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>InterAudit-P1</title>
+<title>Munib Mirza</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#2a2318" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1106,6 +1108,18 @@ tailwind.config = {
   .dcard:hover { border-color:rgba(22,168,173,.5) !important; box-shadow:0 30px 60px -40px rgba(0,0,0,.8) !important; }
   .dyear { color:var(--accent2) !important; border-color:var(--gold-soft) !important; }
 
+  /* a card that holds more than one role at the same employer: the rotation
+     from audit to tax is one articleship, not two jobs */
+  .role { position:relative; padding-left:16px; }
+  .role::before { content:""; position:absolute; left:0; top:6px; width:5px; height:5px;
+                  border-radius:9999px; background:var(--accent2); }
+  .role + .role::after { content:""; position:absolute; left:2px; top:-14px; height:14px;
+                         width:1px; background:var(--gold-soft); }
+  .role-when { font-family:"Space Grotesk",sans-serif; font-size:10.5px; letter-spacing:.14em;
+               text-transform:uppercase; color:var(--muted); }
+  .role-what { font-size:14px; font-weight:600; color:var(--ink); margin-top:2px; }
+  .role-note { font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.5; }
+
   /* tiles: dark glass + teal */
   .tile { background:rgba(255,255,255,.035) !important; border:1px solid rgba(255,255,255,.10) !important; }
   .tile::before { background:linear-gradient(100deg, transparent, rgba(22,168,173,.16), transparent) !important; }
@@ -1439,11 +1453,23 @@ tailwind.config = {
         <div class="dcard">
           <span class="dyear">Oct 2025 – Present</span>
           <h3 class="h-serif text-xl mt-4" style="color:var(--ink);">Orient Group of Companies</h3>
-          <div class="text-sm mt-1.5" style="color:var(--accent);">Internal Audit Trainee — ICAP Articleship</div>
+          <div class="text-sm mt-1.5" style="color:var(--accent);">ICAP Articleship</div>
           <div class="text-xs mt-1" style="color:var(--muted);">Lahore, Punjab, Pakistan · On-site</div>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <span class="micro-stat">Transactional Audit</span>
-            <span class="micro-stat">CS Branch Audit</span>
+
+          <div class="mt-5 space-y-4">
+            <div class="role">
+              <div class="role-when">Sep 2026 – Present</div>
+              <div class="role-what">Tax Trainee — Taxation Department</div>
+              <div class="role-note">Rotated to tax on completing a full year in internal audit.</div>
+            </div>
+            <div class="role">
+              <div class="role-when">Oct 2025 – Sep 2026</div>
+              <div class="role-what">Internal Audit Trainee</div>
+              <div class="flex flex-wrap gap-2 mt-2.5">
+                <span class="micro-stat">Transactional Audit</span>
+                <span class="micro-stat">CS Branch Audit</span>
+              </div>
+            </div>
           </div>
         </div>
         <div class="grid sm:grid-cols-2 gap-5">
@@ -1591,7 +1617,7 @@ tailwind.config = {
           <span class="clip"><span style="--d:.05s">LET'S TALK.</span></span>
         </h1>
         <p class="reveal max-w-xl mt-5 text-base" style="--d:.4s; color:var(--ink);">
-          Open to audit-technology, internal-audit and finance-automation conversations.
+          Open to taxation, audit-technology, internal-audit and finance-automation conversations.
         </p>
       </div>
     </section>
@@ -2543,6 +2569,10 @@ tailwind.config = {
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m6 4l-4 4 4 4M4 8l4 4-4 4"/></svg>
               Software Development
             </span>
+            <span class="chip">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Taxation
+            </span>
           </div>
 
           <div class="accent-rule my-6"></div>
@@ -2556,9 +2586,10 @@ tailwind.config = {
           <div class="mt-6 space-y-5 text-[15px] leading-relaxed text-blue-50/95">
             <p class="drop-cap">
               Hi, I'm <span class="font-semibold text-white">Munib Ahmed</span> — CA Finalist and APFA
-              professional, currently pursuing my articles at <span class="text-yellow-300">Orient Group of Companies</span>.
-              My experience spans process audits, branch audits, internal controls evaluation,
-              compliance reviews and business process analysis.
+              professional, currently pursuing my articles at <span class="text-yellow-300">Orient Group of Companies</span>,
+              where I moved into the <span class="text-yellow-300">taxation department</span> in September 2026 after a
+              full year in internal audit. That year covered process audits, branch audits, internal
+              controls evaluation, compliance reviews and business process analysis.
             </p>
             <p>
               Alongside my finance and audit career, I have a strong passion for technology and
