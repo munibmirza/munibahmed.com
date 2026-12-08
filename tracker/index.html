@@ -3436,8 +3436,10 @@ function renderAccountSettings(){
 /** Wipe the cloud copy but leave this browser's copy alone. */
 function deleteAccountData(){
   if (!fb.user) return;
-  if (!confirm('Delete your saved data from the cloud?' + NL + NL + 'The copy in this browser stays. This cannot be undone.')) return;
+  if (!confirm('Delete your saved data from the cloud?' + NL + NL + 'The copy in this browser stays, and your CRN goes back into the pool so you can register it again. This cannot be undone.')) return;
+  const crn = state.profile && state.profile.crn;
   cloudRef().delete()
+    .then(() => releaseCrn(crn))      // or the CRN would block their own next sign-up
     .then(() => { setSync('', 'nothing stored in the cloud'); toast('Cloud copy deleted.'); })
     .catch(e => toast('Could not delete: ' + (e.message || 'unknown error')));
 }
@@ -3826,6 +3828,20 @@ async function claimCrn(user, crn, email){
 
 /* Accounts made before the register existed are not in it. Add them quietly on
    next sign-in, so their CRNs start blocking duplicates too. */
+/* The register only holds up if a corrected or abandoned CRN goes back into
+   the pool. Without this one typo at sign-up locks that number for good -
+   and if the typo happened to be somebody else's real CRN, it locks them out
+   of ever registering, with no way for either side to undo it. */
+async function releaseCrn(crn){
+  if (!crn || !fb.user || !fb.db) return;
+  const ref = fb.db.collection('crns').doc(crnKey(crn));
+  try {
+    const snap = await ref.get();
+    // only ever release your own entry; somebody else's is not yours to free
+    if (snap.exists && snap.data() && snap.data().uid === fb.user.uid) await ref.delete();
+  } catch(e){ console.warn('could not release the CRN', e); }
+}
+
 function backfillCrn(){
   const crn = state.profile && state.profile.crn;
   if (!crn || !fb.user || !fb.db) return;
@@ -4867,18 +4883,46 @@ function setProfileName(v){
   state.profile.name = String(v||'').trim().slice(0,40);
   save(); renderBrand();
 }
-function profileWarn(msg){
+function profileWarn(msg, tone){
   const el = document.getElementById('profileWarn');
   if (!el) return;
   el.textContent = msg || '';
+  // the default is red; 'info' and 'ok' are for progress and confirmation
+  el.style.color = tone === 'info' ? 'var(--muted)' : tone === 'ok' ? 'var(--ok)' : 'var(--bad)';
   el.classList.toggle('hidden', !msg);
 }
-function setProfileCrn(v){
-  const t = String(v||'').trim().slice(0,20);
-  if (t && !crnOk(t)) return profileWarn('That does not look like a CRN. It was left unchanged.');
+/* Correcting your CRN has to move the claim in /crns as well, or the register
+   drifts away from the truth: the wrong number stays locked to you forever
+   while your real one sits free for somebody else to take. */
+async function setProfileCrn(v){
+  const box = document.getElementById('setProfileCrn');
+  const was = (state.profile && state.profile.crn) || '';
+  const t   = String(v||'').trim().slice(0,20);
+  const undo = () => { if (box) box.value = was; };
+
+  if (t && !crnOk(t)){ undo(); return profileWarn('That does not look like a CRN. It was left unchanged.'); }
   state.profile = state.profile || {};
+
+  // same number typed differently (case, spaces, dashes) - nothing to re-claim
+  if (crnKey(t) === crnKey(was)){ state.profile.crn = t; profileWarn(''); save(); return; }
+
+  // signed out, or Firebase unavailable: keep it local, there is no register
+  if (!fb.user || !fb.db){ state.profile.crn = t; profileWarn(''); save(); return; }
+
+  profileWarn('Checking that CRN…', 'info');
+  let claim = { ok:true, checked:false };
+  try { if (t) claim = await claimCrn(fb.user, t, fb.user.email); }
+  catch(e){ undo(); return profileWarn('Could not reach the register. Your CRN was left unchanged.'); }
+
+  if (!claim.ok){
+    undo();
+    return profileWarn('CRN ' + t + ' is already registered to another account. It was left unchanged.');
+  }
+
+  await releaseCrn(was);              // give the old number back to the pool
   state.profile.crn = t;
-  profileWarn(''); save();
+  save(); pushCloud();
+  profileWarn(t ? 'CRN updated.' : 'CRN cleared.', 'ok');
 }
 function setProfileMobile(v){
   const t = String(v||'').trim().slice(0,20);

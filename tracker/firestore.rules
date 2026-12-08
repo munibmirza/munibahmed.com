@@ -57,8 +57,11 @@ service cloud.firestore {
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.keys().hasOnly(['uid','crn','email','at']);
 
-      // A CRN is never released - deleting one would let it be re-registered.
-      allow delete: if false;
+      // You may give YOUR OWN CRN back to the pool - and only your own. Without
+      // this a typo at sign-up locks that number for good, and if the typo was
+      // somebody else's real CRN it locks them out of ever registering.
+      allow delete: if request.auth != null
+                    && resource.data.uid == request.auth.uid;
     }
 
     // Everything else is closed.
